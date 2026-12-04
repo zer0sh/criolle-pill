@@ -692,6 +692,7 @@ class LayerShellPlacement(Placement):
         ls.set_namespace(win, "ai-chat")
         ls.set_layer(win, ls.Layer.OVERLAY)
         ls.set_keyboard_mode(win, ls.KeyboardMode.ON_DEMAND)
+        self.place(win)
 
     def set_above(self, win: "AiChatWindow", above: bool) -> None:
         ls = Gtk4LayerShell
@@ -703,7 +704,9 @@ class LayerShellPlacement(Placement):
 
     def place(self, win: "AiChatWindow") -> None:
         ls, E = Gtk4LayerShell, Gtk4LayerShell.Edge
-        ls.set_monitor(win, win.target_monitor() if win.state.get("monitor") else None)
+        mon = win.target_monitor() if win.state.get("monitor") else None
+        if mon is not None:
+            ls.set_monitor(win, mon)
         for edge in (E.TOP, E.BOTTOM, E.LEFT, E.RIGHT):
             ls.set_anchor(win, edge, False)
             ls.set_margin(win, edge, 0)

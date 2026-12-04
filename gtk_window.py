@@ -1519,8 +1519,20 @@ class AiChatWindow(Adw.ApplicationWindow):
     def _apply_css(self) -> None:
         provider = Gtk.CssProvider()
         provider.load_from_string(CSS) if hasattr(provider, "load_from_string") else provider.load_from_data(CSS.encode())
+        display = Gdk.Display.get_default()
         Gtk.StyleContext.add_provider_for_display(
-            Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+        # Keep the outer layer/window surface transparent even when ~/.config/gtk-4.0/gtk.css
+        # (PRIORITY_USER) sets a solid background on `window` / `.background` during theme switches.
+        keep_transparent = Gtk.CssProvider()
+        t_css = (
+            "window.ai-chat-window, window.ai-chat-window.background, window.ai-chat-window.csd "
+            "{ background: transparent; background-color: transparent; box-shadow: none; border: none; }"
+        )
+        keep_transparent.load_from_string(t_css) if hasattr(keep_transparent, "load_from_string") else keep_transparent.load_from_data(t_css.encode())
+        Gtk.StyleContext.add_provider_for_display(
+            display, keep_transparent, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1
         )
 
     def _update_avatar(self, _mood: str = "idle") -> bool:

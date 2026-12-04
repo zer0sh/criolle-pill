@@ -1000,7 +1000,9 @@ class BlobAvatar(Gtk.Widget):
         builder = Gsk.PathBuilder.new()
         for cx, cy, r in self.LOBES:
             builder.add_circle(pt(cx + lean_x, cy + lean_y), r * scale)
-        body = Adw.StyleManager.get_default().get_accent_color_rgba()
+        ok, body = self.get_style_context().lookup_color("accent_color")
+        if not ok:
+            body = Adw.StyleManager.get_default().get_accent_color_rgba()
         snapshot.append_fill(builder.to_path(), Gsk.FillRule.WINDING, body)
 
         fg = self.get_color()

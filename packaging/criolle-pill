@@ -1,0 +1,5 @@
+#!/bin/sh
+# Criolle Pill launcher (installed by the .deb).
+# gtk_window.py picks the GDK backend itself (XWayland on GNOME) and starts the
+# backend server on demand; a second call reaches the running instance.
+exec python3 /usr/lib/criolle-pill/gtk_window.py "$@"

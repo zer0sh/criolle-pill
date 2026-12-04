@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Criolle Pill
+GenericName=AI chat
+Comment=Floating chat for coding agents (Claude Code, OpenCode)
+Exec=criolle-pill
+Icon=dev.zero.CriollePill
+Terminal=false
+Categories=Utility;Development;
+Keywords=ai;chat;claude;opencode;agent;
+StartupNotify=false
+StartupWMClass=dev.zero.CriollePill

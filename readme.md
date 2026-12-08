@@ -1,5 +1,12 @@
 # Criolle Pill
 
+<p align="center">
+  <a href="https://github.com/zer0sh/criolle-pill/actions/workflows/criolle-pill-deb.yml"><img src="https://img.shields.io/github/actions/workflow/status/zer0sh/criolle-pill/criolle-pill-deb.yml?label=build%20deb" alt="Build status"></a>
+  <a href="https://github.com/zer0sh/criolle-pill/releases/latest"><img src="https://img.shields.io/github/v/release/zer0sh/criolle-pill?label=latest" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/zer0sh/criolle-pill" alt="License"></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-%E2%89%A53.10-blue" alt="Python"></a>
+</p>
+
 A small floating chat for coding agents on the Linux desktop. It sits at the edge of the
 screen as a notch, expands into a chat panel when you need it, and talks to the agent CLIs
 you already use: **Claude Code** and **OpenCode**.

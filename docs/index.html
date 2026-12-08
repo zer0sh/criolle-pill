@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criolle Pill — Floating chat for Claude Code and OpenCode</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: #12141d;
+      --accent: #7dd3fc;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      padding: 4rem 1rem 2rem;
+      text-align: center;
+    }
+    h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+    h1 strong { color: var(--accent); }
+    p.subtitle { color: var(--muted); font-size: 1.125rem; max-width: 640px; margin: 0 auto 2rem; }
+    .badges { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.875rem;
+      border: 1px solid #1f2937;
+    }
+    .badge strong { color: var(--text); }
+    .hero-img { margin: 2rem 0; max-width: 720px; width: 100%; border-radius: 12px; border: 1px solid #1f2937; background: #000; }
+    section { max-width: 800px; margin: 0 auto; padding: 3rem 1rem; }
+    h2 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--accent); }
+    ul { list-style: disc inside; color: var(--muted); padding-left: 1rem; }
+    li { margin-bottom: 0.5rem; }
+    .cta {
+      display: inline-block;
+      margin-top: 1.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--accent);
+      color: #000;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .cta:hover { background: #93c5fd; }
+    footer { border-top: 1px solid #1f2937; padding: 2rem 1rem 4rem; text-align: center; color: var(--muted); font-size: 0.875rem; }
+    @media (max-width: 640px) { h1 { font-size: 1.75rem; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Criolle Pill <strong>0.1.0</strong></h1>
+  <p class="subtitle">A floating GTK4 + Libadwaita chat pill for coding agents on the Linux desktop. Talks to <strong>Claude Code</strong> and <strong>OpenCode</strong>. No Electron, no web view.</p>
+  <div class="badges">
+    <span class="badge"><strong>License:</strong> GPL-3+</span>
+    <span class="badge"><strong>Python:</strong> ≥ 3.10</span>
+    <span class="badge"><strong>GTK 4 + Libadwaita</strong></span>
+    <span class="badge"><strong>Wayland / X11</strong></span>
+    <span class="badge"><strong>.deb package</strong></span>
+  </div>
+  <img src="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/img/notch.png" alt="Criolle Pill notch" class="hero-img">
+  <p style="margin-top:1rem;color:var(--muted);font-size:0.9rem;">Collapsed notch at the edge of the screen</p>
+  <a href="https://github.com/zer0sh/criolle-pill/releases/latest" class="cta">Download latest .deb</a>
+</header>
+
+<section>
+  <h2>What it is</h2>
+  <p>Criolle Pill is a small floating chat that lives at the edge of your screen. Click it to expand into a full chat panel, click away to collapse it back into a notch. It streams answers from your local agent CLI and supports background read-only tasks, attachments, model selection, and a tray icon.</p>
+  <ul>
+    <li><strong>Claude Code &amp; OpenCode</strong> — switchable engines, each with its own session</li>
+    <li><strong>Streaming answers</strong> with live tool-status and a Stop button</li>
+    <li><strong>Background tasks</strong> (<code>/bg</code>) that run in parallel and notify when done</li>
+    <li><strong>Attachments</strong> via drag &amp; drop, clip button or Ctrl+V</li>
+    <li><strong>Tray icon</strong> and start-at-login toggle</li>
+    <li><strong>Local only</strong> — backend listens on 127.0.0.1, nothing leaves your machine</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Install</h2>
+  <p>Grab the latest <code>.deb</b> from GitHub Releases:</p>
+  <pre style="background:#12141d;border:1px solid #1f2937;border-radius:8px;padding:1rem;overflow:auto"><code>wget https://github.com/zer0sh/criolle-pill/releases/latest/download/criolle-pill_*_all.deb
+sudo apt install ./criolle-pill_*_all.deb
+criolle-pill</code></pre>
+  <p>Or build from source — see the <a href="https://github.com/zer0sh/criolle-pill#readme">README</a>.</p>
+</section>
+
+<footer>
+  <p>Maintained by <a href="https://github.com/zer0sh" style="color:var(--accent);text-decoration:none;">zer0sh</a> · Source on <a href="https://github.com/zer0sh/criolle-pill" style="color:var(--accent);text-decoration:none;">GitHub</a> · License: GPL-3+</p>
+</footer>
+
+</body>
+</html>

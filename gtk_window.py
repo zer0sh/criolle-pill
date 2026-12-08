@@ -31,6 +31,9 @@ def _choose_backend() -> str:
     if forced in ("wayland", "x11"):
         return forced
     if os.environ.get("WAYLAND_DISPLAY"):
+        # GNOME/Mutter never implements layer-shell, even with the library installed.
+        if "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", "").upper() and os.environ.get("DISPLAY"):
+            return "x11"
         if _layer_shell_lib():
             return "wayland"
         # No layer-shell (e.g. GNOME/Mutter): XWayland lets us place the window.
@@ -98,6 +101,14 @@ if BACKEND == "wayland":
         from gi.repository import Gtk4LayerShell  # type: ignore  # noqa: E402
     except (ValueError, ImportError):
         Gtk4LayerShell = None
+    # Library installed but the compositor lacks layer-shell: restart through XWayland
+    # (unless the backend was forced) instead of running as an unplaceable window.
+    if (not os.environ.get("AI_CHAT_BACKEND") and os.environ.get("DISPLAY")
+            and (Gtk4LayerShell is None or not Gtk4LayerShell.is_supported())):
+        os.environ["AI_CHAT_BACKEND"] = "x11"
+        os.environ["LD_PRELOAD"] = " ".join(
+            p for p in os.environ.get("LD_PRELOAD", "").split() if "gtk4-layer-shell" not in p)
+        os.execv(sys.executable, [sys.executable, *sys.argv])
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config as pill_config  # noqa: E402
@@ -115,7 +126,7 @@ ENGINE_FALLBACK: Dict[str, Dict[str, Any]] = {
 }
 DEFAULT_ENGINE = "claude"
 APP_NAME = "Criolle Pill"
-APP_ID = "dev.zero.CriollePill"
+APP_ID = "zer0sh.criolle.pill"
 HERE = Path(__file__).resolve().parent
 ICONS_DIR = HERE / "icons"
 AUTOSTART_FILE = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "autostart" / "criolle-pill.desktop"
@@ -2769,7 +2780,9 @@ class AiChatWindow(Adw.ApplicationWindow):
                     headers={"Content-Type": "application/json"},
                     method="POST",
                 )
-                with urllib.request.urlopen(req, timeout=900) as resp:
+                # The backend pings every 20 s while the agent is busy, so 2 min of
+                # total silence means it's gone (not just a long command).
+                with urllib.request.urlopen(req, timeout=120) as resp:
                     for raw in resp:
                         line = raw.decode("utf-8").strip()
                         if not line:
@@ -3292,7 +3305,7 @@ def main() -> int:
                 current.toggle()
                 tray.refresh_menu()
 
-        tray = TrayIcon("criolle-pill", APP_NAME, APP_ID, str(ICONS_DIR), items, on_activate)
+        tray = TrayIcon(APP_ID, APP_NAME, f"{APP_ID}-symbolic", str(ICONS_DIR / "tray"), items, on_activate)
         if tray.start():
             holder["tray"] = tray
             win.connect("notify::visible", lambda *_: tray.refresh_menu())

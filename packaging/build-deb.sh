@@ -16,7 +16,7 @@ VERSION="${VERSION#criolle-pill-v}"
 VERSION="${VERSION#v}"
 OUT_DIR="${OUT_DIR:-$PKG_DIR/dist}"
 NAME="criolle-pill"
-APP_ID="dev.zero.CriollePill"
+APP_ID="zer0sh.criolle.pill"
 
 if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)*([~+.-][0-9A-Za-z.~+-]+)?$ ]]; then
   echo "Invalid version: '$VERSION'" >&2
@@ -44,7 +44,20 @@ install -m 0755 "$PKG_DIR/criolle-pill" "$ROOT/usr/bin/$NAME"
 install -m 0644 "$PKG_DIR/$APP_ID.desktop" "$ROOT/usr/share/applications/$APP_ID.desktop"
 install -m 0644 "$SRC_DIR/icons/hicolor/scalable/apps/$APP_ID.svg" \
   "$ROOT/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg"
+install -D -m 0644 "$SRC_DIR/icons/tray/$APP_ID-symbolic.svg" \
+  "$ROOT/usr/share/icons/hicolor/symbolic/apps/$APP_ID-symbolic.svg"   # tray / panel
 install -m 0644 "$PKG_DIR/BUILD.md" "$PKG_DIR/WAYLAND.md" "$ROOT/usr/share/doc/$NAME/"
+cat > "$ROOT/usr/share/doc/$NAME/copyright" <<EOF
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: criolle-pill
+Source: https://github.com/zer0sh/criolle-pill
+
+Files: *
+Copyright: 2026 zer0sh
+License: GPL-3+
+ On Debian systems, the full text of the GNU General Public License
+ version 3 can be found in /usr/share/common-licenses/GPL-3.
+EOF
 
 # ── Control files ────────────────────────────────────────────────────────────
 SIZE_KB="$(du -sk --exclude=DEBIAN "$ROOT" | cut -f1)"
@@ -57,7 +70,8 @@ Architecture: all
 Installed-Size: $SIZE_KB
 Maintainer: zero <noreply@users.noreply.github.com>
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, libx11-6, libxext6
-Recommends: gir1.2-gtk4layershell-1.0, gnome-shell-extension-appindicator | gnome-shell-extension-ubuntu-appindicators | waybar
+Recommends: gnome-shell-extension-appindicator | gnome-shell-extension-ubuntu-appindicators | waybar
+Suggests: gir1.2-gtk4layershell-1.0, libgtk4-layer-shell0
 Description: Floating chat pill for coding agents (Claude Code, OpenCode)
  GTK4/Libadwaita floating chat that talks to the claude and opencode CLIs,
  with a tray icon, background read-only tasks and launch at login.

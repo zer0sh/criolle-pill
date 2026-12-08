@@ -11,6 +11,7 @@ Nothing polls: the shell calls us, and we signal when the menu changes.
 from __future__ import annotations
 
 import os
+import time
 from typing import Any, Callable, List, Optional, Tuple
 
 from gi.repository import Gio, GLib
@@ -118,7 +119,9 @@ class TrayIcon:
         self._revision = 1
         self._callbacks: dict = {}
         self._conn: Optional[Gio.DBusConnection] = None
-        self._bus_name = f"org.kde.StatusNotifierItem-{os.getpid()}-1"
+        # Unique per start: Restart re-execs with the same pid, and reusing the old name
+        # races with the watcher dropping it when the previous owner vanishes.
+        self._bus_name = f"org.kde.StatusNotifierItem-{os.getpid()}-{time.time_ns() // 1_000_000 % 1_000_000_000}"
         self._owner_id = 0
         self._watch_id = 0
         self._reg_ids: List[int] = []

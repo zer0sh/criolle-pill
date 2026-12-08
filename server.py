@@ -7,13 +7,15 @@ import json
 import logging
 import logging.handlers
 import os
+import queue
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Iterator, Optional
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -155,6 +157,42 @@ def trigger_popup(agent: str = DEFAULT_AGENT_ID, prompt: str = "") -> bool:
     return True
 
 
+HEARTBEAT_SECONDS = 20
+_END = object()
+
+
+def _with_heartbeat(events: Iterator[Dict[str, Any]]) -> Iterator[Dict[str, Any]]:
+    """Yield the agent's events, plus {"type": "ping"} after every 20 s of silence.
+
+    A long foreground command (a deploy wait, a build) can keep the CLI quiet for
+    minutes; the ping keeps the client's read timeout meaningful and lets us notice a
+    client that went away. The agent runs in its own thread to make that possible.
+    """
+    q: "queue.Queue[Any]" = queue.Queue()
+
+    def produce() -> None:
+        try:
+            for ev in events:
+                q.put(ev)
+        except Exception as exc:  # surfaced to the client as an error event
+            q.put(exc)
+        finally:
+            q.put(_END)
+
+    threading.Thread(target=produce, daemon=True).start()
+    while True:
+        try:
+            item = q.get(timeout=HEARTBEAT_SECONDS)
+        except queue.Empty:
+            yield {"type": "ping"}
+            continue
+        if item is _END:
+            return
+        if isinstance(item, Exception):
+            raise item
+        yield item
+
+
 class ChatHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -280,7 +318,7 @@ class ChatHandler(BaseHTTPRequestHandler):
             rid = settings["request_id"] or "-"
             log.info("chat start request=%s agent=%s session=%s cwd=%s", rid, agent_id, session_id, settings.get("cwd"))
             try:
-                for event in stream_agent_message(agent_id, message, session_id, settings):
+                for event in _with_heartbeat(stream_agent_message(agent_id, message, session_id, settings)):
                     kind = event.get("type")
                     if kind == "error":
                         log.error("chat error request=%s: %s", rid, event.get("message"))
@@ -292,8 +330,10 @@ class ChatHandler(BaseHTTPRequestHandler):
                     line = (json.dumps(event, ensure_ascii=False) + "\n").encode("utf-8")
                     self.wfile.write(line)
                     self.wfile.flush()
-            except BrokenPipeError:
+            except (BrokenPipeError, ConnectionResetError):
                 log.info("chat client disconnected request=%s", rid)
+                if settings["request_id"]:
+                    cancel_request(settings["request_id"])  # don't leave the CLI working for nobody
             except Exception as exc:
                 log.exception("chat crashed request=%s", rid)
                 err_line = (

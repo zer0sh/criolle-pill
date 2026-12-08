@@ -100,7 +100,7 @@ def main() -> int:
             with urllib.request.urlopen(req, timeout=300) as resp:
                 for raw_line in resp:
                     line = raw_line.decode("utf-8").strip()
-                    if line:
+                    if line and line != '{"type": "ping"}':  # backend keepalive, not for consumers
                         print(line, flush=True)
         except urllib.error.URLError as exc:
             print(json.dumps({"type": "error", "message": str(exc)}), flush=True)

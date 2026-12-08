@@ -23,9 +23,9 @@ Para forzar un modo: `AI_CHAT_BACKEND=wayland` o `AI_CHAT_BACKEND=x11`.
 
 1. **Layer-shell:**
    ```sh
-   sudo apt install gir1.2-gtk4layershell-1.0
+   sudo apt install gir1.2-gtk4layershell-1.0 libgtk4-layer-shell0   # el gir no arrastra la librería
    ```
-   El `.deb` ya lo trae como `Recommends`. Sin esta librería el pill cae a XWayland, y
+   Es opcional (el `.deb` solo lo sugiere, para no instalarlo en GNOME, donde no sirve). Sin esta librería el pill cae a XWayland, y
    Hyprland no respeta bien la posición ni el "siempre encima".
 
 2. **Lanzarlo con GTK:** con Quickshell corriendo, `scripts/ai-chat-popup` abre el chat

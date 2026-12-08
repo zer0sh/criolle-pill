@@ -10,12 +10,16 @@ Guía para generar e instalar el paquete sin GitHub Actions. El workflow
 | `/usr/bin/criolle-pill` | `packaging/criolle-pill` (launcher) |
 | `/usr/lib/criolle-pill/*.py`, `connectors/` | código de `ai-agent/chat/` |
 | `/usr/lib/criolle-pill/icons/` | íconos propios (escoba, etc.) |
-| `/usr/share/applications/dev.zero.CriollePill.desktop` | `packaging/dev.zero.CriollePill.desktop` |
-| `/usr/share/icons/hicolor/scalable/apps/dev.zero.CriollePill.svg` | el mismo ícono que usan el tray y las notificaciones |
+| `/usr/share/applications/zer0sh.criolle.pill.desktop` | `packaging/zer0sh.criolle.pill.desktop` |
+| `/usr/share/icons/hicolor/scalable/apps/zer0sh.criolle.pill.svg` | el mismo ícono que usan el tray y las notificaciones |
 
 `Architecture: all`, porque es Python puro. Dependencias: `python3-gi`,
 `gir1.2-gtk-4.0`, `gir1.2-adw-1`, `libx11-6` y `libxext6`. Los CLIs de los agentes
 (`claude`, `opencode`) **no** vienen en el paquete y se instalan aparte.
+
+Opcional, solo para compositores con layer-shell (Hyprland, Sway, KDE): `gir1.2-gtk4layershell-1.0`
+y `libgtk4-layer-shell0`. El paquete solo los sugiere, así que apt no los instala por defecto. En GNOME
+no se usan. Ver [WAYLAND.md](WAYLAND.md).
 
 ## Requisitos para construir
 
@@ -66,7 +70,7 @@ Tampoco cambian entre la versión de dotfiles y la del .deb.
 4. En ⚙ apaga y vuelve a prender **Start at login**. Así
    `~/.config/autostart/criolle-pill.desktop` se reescribe con `Exec=criolle-pill --collapsed`.
 5. Si el atajo de teclado apunta a `scripts/ai-chat-popup`, cámbialo a `criolle-pill`.
-6. Opcional: borra `~/.local/share/applications/dev.zero.CriollePill.desktop`, que es
+6. Opcional: borra `~/.local/share/applications/zer0sh.criolle.pill.desktop`, que es
    la copia local de dotfiles. Si no la borras, tapa la del paquete.
 
 ## Tray

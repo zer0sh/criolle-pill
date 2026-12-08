@@ -1,0 +1,90 @@
+# Builds the Criolle Pill .deb and attaches it to a GitHub release.
+#
+# Release: git tag criolle-pill-v0.1.0 && git push origin criolle-pill-v0.1.0
+# Manual:  Actions → "Criolle Pill .deb" → Run workflow (artifact only, no release)
+# Local build without Actions: packaging/BUILD.md
+name: Criolle Pill .deb
+
+on:
+  push:
+    tags:
+      - "criolle-pill-v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (empty = packaging/VERSION)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: criolle-pill-deb-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Resolve version
+        id: version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$REF_TYPE" = "tag" ]; then
+            version="${REF_NAME#criolle-pill-v}"
+          elif [ -n "$INPUT_VERSION" ]; then
+            version="$INPUT_VERSION"
+          else
+            version="$(tr -d '[:space:]' < packaging/VERSION)"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Byte-compile check
+        run: python3 -m compileall -q -x "packaging" .
+
+      - name: Build .deb
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          OUT_DIR: ${{ github.workspace }}/dist
+        run: bash packaging/build-deb.sh "$VERSION"
+
+      - name: Inspect package
+        run: |
+          dpkg-deb --info dist/*.deb
+          dpkg-deb --contents dist/*.deb
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: criolle-pill-deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: criolle-pill-deb
+          path: dist
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          name: Criolle Pill ${{ needs.build.outputs.version }}
+          files: dist/*.deb
+          generate_release_notes: true

@@ -54,6 +54,11 @@ DEFAULT_GUIDELINES = """\
   short cells (numbers, names, a few words), units in the cells (`45 MB`, `2.8%`).
   Put explanations in bullets after the table, not inside it. One or two items → bullets.
 - Prefer a short code block for commands the user may copy.
+- Long waits (deploys, CI runs, builds): each message here is a one-shot CLI run, and
+  anything left running in the background is killed when your answer ends, so you will
+  never get its notification. Wait in the foreground instead, in chunks under 10 minutes
+  (re-run the wait/poll command until it finishes), all within the same answer. Report
+  progress in one line between chunks. Never end an answer with "I'll let you know".
 
 ## Background
 - You run unattended in the background, in parallel with the main chat and possibly other

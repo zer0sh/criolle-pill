@@ -64,6 +64,34 @@ jobs:
           dpkg-deb --info dist/*.deb
           dpkg-deb --contents dist/*.deb
 
+      - name: Workflow summary
+        if: always()
+        run: |
+          DEB_PATH=$(ls dist/*.deb 2>/dev/null || true)
+          if [ -n "$DEB_PATH" ]; then
+            DEB_NAME=$(basename "$DEB_PATH")
+            DEB_SIZE=$(du -h "$DEB_PATH" | cut -f1)
+            PKG_VERSION=$(dpkg-deb -f "$DEB_PATH" Version)
+            PKG_ARCH=$(dpkg-deb -f "$DEB_PATH" Architecture)
+            PKG_INSTALLED=$(dpkg-deb -f "$DEB_PATH" Installed-Size)
+            cat >> "$GITHUB_STEP_SUMMARY" <<EOF
+            ### Criolle Pill .deb build summary
+
+            | Property | Value |
+            |----------|-------|
+            | Version | $PKG_VERSION |
+            | Package | $DEB_NAME |
+            | Architecture | $PKG_ARCH |
+            | Artifact size | $DEB_SIZE |
+            | Installed size | ${PKG_INSTALLED} KB |
+
+            The .deb package has been built and uploaded as a workflow artifact.
+            ${{ github.ref_type == 'tag' && 'A GitHub Release will be created with this package attached.' || 'No release is created for non-tag pushes.' }}
+            EOF
+          else
+            echo "No .deb package found" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - uses: actions/upload-artifact@v7
         with:
           name: criolle-pill-deb
@@ -88,3 +116,13 @@ jobs:
           name: Criolle Pill ${{ needs.build.outputs.version }}
           files: dist/*.deb
           generate_release_notes: true
+
+      - name: Release summary
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<EOF
+          ### Release published
+
+          The release **Criolle Pill ${{ needs.build.outputs.version }}** has been published on GitHub with the .deb package attached.
+          You can download it from the Releases page of this repository.
+          EOF

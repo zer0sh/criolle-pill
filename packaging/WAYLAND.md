@@ -1,109 +1,111 @@
-# Criolle Pill en Wayland e Hyprland
+# Criolle Pill on Wayland and Hyprland
 
-Lineamientos para usar el pill fuera de GNOME. **Estado:** GNOME (XWayland) está probado.
-Hyprland y otros compositores con layer-shell tienen el código listo, pero **sin probar**.
+Guidelines for using the pill outside of GNOME. **Status:** GNOME (XWayland) is proven.
 
-## Cómo elige el modo
+Hyprland and other layer-shell composers have the code ready, but **not tested**.
 
-`gtk_window.py` decide al arrancar:
+## How the mode is chosen
 
-| Sesión | `gtk4-layer-shell` | Modo |
+`gtk_window.py` decides at startup:
+
+| Session | `gtk4-layer-shell` | Mode |
 |---|---|---|
-| Wayland | instalado | Wayland nativo, overlay con layer-shell |
-| Wayland | no instalado (p. ej. GNOME) | XWayland y Xlib |
+| Wayland | installed | Native Wayland, overlay with layer-shell |
+| Wayland | not installed (e.g. GNOME) | XWayland and Xlib |
 | X11 | — | X11 |
 
-Para forzar un modo: `AI_CHAT_BACKEND=wayland` o `AI_CHAT_BACKEND=x11`.
+To force a mode: `AI_CHAT_BACKEND=wayland` or `AI_CHAT_BACKEND=x11`.
 
-- **GNOME/Mutter** no implementa layer-shell, así que en GNOME siempre usa XWayland.
-- **Hyprland, Sway, niri, river y KDE Plasma 6** sí lo implementan, así que con la librería
-  instalada usan el modo nativo.
+- **GNOME/Mutter** does not implement layer-shell, so in GNOME it always uses XWayland.
+- **Hyprland, Sway, niri, river and KDE Plasma 6** do implement it, so with the library installed they use the native mode.
 
-## Checklist para Hyprland
+## Hyprland Checklist
 
 1. **Layer-shell:**
    ```sh
-   sudo apt install gir1.2-gtk4layershell-1.0 libgtk4-layer-shell0   # el gir no arrastra la librería
+   sudo apt install gir1.2-gtk4layershell-1.0
    ```
-   Es opcional (el `.deb` solo lo sugiere, para no instalarlo en GNOME, donde no sirve). Sin esta librería el pill cae a XWayland, y
-   Hyprland no respeta bien la posición ni el "siempre encima".
+   Optional (the `.deb` only suggests it, to avoid installing it in GNOME, where it doesn't serve). Without this library the pill falls to XWayland, and
+   Hyprland does not respect position well nor "always on top".
 
-2. **Lanzarlo con GTK:** con Quickshell corriendo, `scripts/ai-chat-popup` abre el chat
-   QML viejo (`quickshell/modules/aichat/AiChat.qml`), que tiene selector de Mode y no
-   tiene motores, tray ni tareas. Para abrir este pill:
+2. **Launch with GTK:** with Quickshell running, `scripts/ai-chat-popup` opens the chat
+   Old QML (`quickshell/modules/aichat/AiChat.qml`), which has Mode selector and no
+   engines, no tray nor tasks. To open this pill:
    ```sh
-   ai-chat-popup --gtk     # desde dotfiles
-   criolle-pill            # instalado con el .deb
+   ai-chat-popup --gtk     # from dotfiles
+   criolle-pill            # installed with the .deb
    ```
 
-3. **Inicio de sesión:** Hyprland no lee `~/.config/autostart` (salvo con uwsm o dex),
-   así que el switch *Start at login* no tiene efecto. En `hyprland.conf`:
+3. **Login start:** Hyprland does not read `~/.config/autostart` (except with uwsm or dex),
+   so the *Start at login* switch has no effect. In `hyprland.conf`:
    ```ini
    exec-once = criolle-pill --collapsed
    ```
 
-4. **Atajo de teclado:**
+4. **Keyboard shortcut:**
    ```ini
    bind = SUPER ALT, space, exec, criolle-pill
    ```
 
-5. **Reglas de layer:** el namespace del pill es `ai-chat`.
+5. **Layer rules:** the pill's namespace is `ai-chat`.
    ```ini
-   layerrule = noanim, ai-chat    # el pill ya anima solo; evita que se crucen animaciones
-   # layerrule = blur, ai-chat    # opcional: blur detrás de las zonas transparentes
+   layerrule = noanim, ai-chat    # the pill animates by itself; prevents animation overlap
+   # layerrule = blur, ai-chat    # optional: blur behind transparent areas
    ```
 
-6. **Tray:** necesita una barra con soporte StatusNotifierItem, como el módulo `tray` de
-   waybar o el tray de Quickshell. Clic izquierdo muestra u oculta; clic derecho abre
-   Hide/Show, Restart y Quit.
+6. **Tray:** needs a bar with StatusNotifierItem support, like the `tray` module
+   of waybar or the Quickshell tray. Left click shows/hide; right click opens
+   Hide/Show, Restart and Quit.
 
-7. **Notificaciones:** hace falta un daemon (mako, dunst o swaync). Sin él, las tareas de
-   fondo terminan igual, pero solo avisa el contador ⧗ del notch.
+7. **Notifications:** a daemon is needed (mako, dunst or swaync). Without it,
+   background tasks finish the same way, but only the counter ⧗ of the notch is warned.
 
-8. **Selectores de archivo y carpeta:** usan `xdg-desktop-portal-gtk`. Mientras un selector
-   está abierto, el pill baja a la capa `BOTTOM` para no taparlo.
+8. **File and folder selectors:** use `xdg-desktop-portal-gtk`. While a selector
+   is open, the pill goes to the `BOTTOM` layer to not cover it.
 
-## Apariencia: ¿se ve igual que en GNOME?
+## Appearance: Does it look the same as in GNOME?
 
-Los widgets, el CSS, el avatar, los tamaños en em, la sombra y las esquinas son del
-propio pill, así que no cambian. Lo que sale del sistema sí puede variar:
+The widgets, the CSS, the avatar, the sizes in em, the shadow and the corners are from
+the pill itself, so they don't change. What comes from the system may vary:
 
-| Aspecto | De dónde sale | Si falta |
+| Aspect | Source | If missing |
 |---|---|---|
-| Color de acento | portal `org.freedesktop.appearance` | azul por defecto de Libadwaita |
-| Modo oscuro | portal `color-scheme` | tema claro |
-| Fuente y escala de texto | `gtk-font-name`, `text-scaling-factor` | tamaño distinto |
-| Nitidez (escala fraccional) | Wayland nativo | — (se ve mejor que en XWayland) |
+| Accent color | `org.freedesktop.appearance` portal | default blue from Libadwaita |
+| Dark mode | `color-scheme` portal | light theme |
+| Text font and scale | `gtk-font-name`, `text-scaling-factor` | different size |
+| Fractional scaling sharpness | Native Wayland | — (looks better than XWayland) |
 
-Para que el acento y el modo oscuro coincidan con GNOME, instala
-`xdg-desktop-portal-gtk` y fija los valores con gsettings:
+To match the accent and dark mode with GNOME, install
+`xdg-desktop-portal-gtk` and fix the values with gsettings:
 
 ```sh
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 gsettings set org.gnome.desktop.interface accent-color orange
 ```
 
-## Diferencias de comportamiento conocidas
+## Known behavioral differences
 
-- **Arrastre en posición libre:** en Wayland mueve los márgenes del layer, no la ventana.
-  Se nota igual, pero la posición se guarda relativa al monitor.
-- **Colapso al perder el foco:** depende de que el compositor dé y quite el foco de
-  teclado a la capa (`KeyboardMode.ON_DEMAND`). Si no colapsa al hacer clic fuera,
-  revisa esto primero.
-- **Pantalla elegida desconectada:** la lógica de respaldo es la misma; en layer-shell
-  `set_monitor` re-ancla la capa.
+- **Free position drag:** in Wayland you move the layer margins, not the window.
+  It looks the same, but the position is saved relative to the monitor.
+- **Collapse on focus loss:** depends on the compositor giving and taking keyboard focus from
+  the layer (`KeyboardMode.ON_DEMAND`). If it doesn't collapse when clicking outside,
+  check this first.
+- **Selected screen disconnected:** the fallback logic is the same; in layer-shell
+  `set_monitor` re-anchors the layer.
 
-## Antes de darlo por soportado
+## Before marking it as supported
 
-Pruebas mínimas en una sesión de Hyprland:
+Minimum tests in a Hyprland session:
 
-1. abre y colapsa (clic fuera);
-2. posiciones top, bottom y free, y arrastrar;
-3. elegir otro monitor;
-4. selector de archivos por encima del pill;
-5. tray: clic izquierdo y clic derecho;
-6. notificación de una tarea `/bg`;
-7. color de acento y modo oscuro;
-8. reiniciar desde el tray.
+1. open and collapse (click outside);
+2. positions top, bottom and free, and dragging;
+3. choose another monitor;
+4. file selector above the pill;
+5. tray: left click and right click;
+6. background task notification `/bg`;
+7. accent color and dark mode;
+8. restart from the tray.
 
-Lo que falle o haya que ajustar se anota aquí.
+What fails or needs to be noted is recorded here.
+
+---

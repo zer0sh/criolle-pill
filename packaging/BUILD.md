@@ -1,99 +1,98 @@
-# Criolle Pill — construir el .deb a mano
+# Criolle Pill — building the .deb manually
 
-Guía para generar e instalar el paquete sin GitHub Actions. El workflow
-`.github/workflows/criolle-pill-deb.yml` corre exactamente el mismo script.
+Guide to generate and install the package without GitHub Actions. The workflow
+`.github/workflows/criolle-pill-deb.yml` runs exactly the same script.
 
-## Qué contiene el paquete
+## What the package contains
 
-| Ruta instalada | Origen |
+| Installed path | Source |
 |---|---|
 | `/usr/bin/criolle-pill` | `packaging/criolle-pill` (launcher) |
-| `/usr/lib/criolle-pill/*.py`, `connectors/` | código de `ai-agent/chat/` |
-| `/usr/lib/criolle-pill/icons/` | íconos propios (escoba, etc.) |
+| `/usr/lib/criolle-pill/*.py`, `connectors/` | code from `ai-agent/chat/` |
+| `/usr/lib/criolle-pill/icons/` | own icons (broom, etc.) |
 | `/usr/share/applications/zer0sh.criolle.pill.desktop` | `packaging/zer0sh.criolle.pill.desktop` |
-| `/usr/share/icons/hicolor/scalable/apps/zer0sh.criolle.pill.svg` | el mismo ícono que usan el tray y las notificaciones |
+| `/usr/share/icons/hicolor/scalable/apps/zer0sh.criolle.pill.svg` | the same icon used by the tray and notifications |
 
-`Architecture: all`, porque es Python puro. Dependencias: `python3-gi`,
-`gir1.2-gtk-4.0`, `gir1.2-adw-1`, `libx11-6` y `libxext6`. Los CLIs de los agentes
-(`claude`, `opencode`) **no** vienen en el paquete y se instalan aparte.
+`Architecture: all`, because it's pure Python. Dependencies: `python3-gi`,
+`gir1.2-gtk-4.0`, `gir1.2-adw-1`, `libx11-6` and `libxext6`. The agents CLIs
+(`claude`, `opencode`) **do not** come in the package and are installed separately.
 
-Opcional, solo para compositores con layer-shell (Hyprland, Sway, KDE): `gir1.2-gtk4layershell-1.0`
-y `libgtk4-layer-shell0`. El paquete solo los sugiere, así que apt no los instala por defecto. En GNOME
-no se usan. Ver [WAYLAND.md](WAYLAND.md).
+Optional, only for compositors with layer-shell (Hyprland, Sway, KDE): `gir1.2-gtk4layershell-1.0`
+and `libgtk4-layer-shell0`. The package only suggests them, so apt does not install them by default. In GNOME they are not used. See [WAYLAND.md](WAYLAND.md).
 
-## Requisitos para construir
+## Requirements to build
 
-Solo hacen falta `bash` y `dpkg-deb`, que ya vienen en cualquier Debian/Ubuntu:
+Only `bash` and `dpkg-deb` are needed, which come in any Debian/Ubuntu:
 
 ```sh
 dpkg-deb --version
 ```
 
-## Construir
+## Build
 
 ```sh
 cd ai-agent/chat/packaging
-./build-deb.sh               # versión tomada de VERSION
-./build-deb.sh 0.2.0         # versión explícita
+./build-deb.sh               # version taken from VERSION
+./build-deb.sh 0.2.0         # explicit version
 OUT_DIR=~/debs ./build-deb.sh
 ```
 
-El script imprime la ruta del paquete generado, por defecto
-`packaging/dist/criolle-pill_<versión>_all.deb`. La carpeta `dist/` no se versiona.
+The script prints the path of the generated package, by default
+`packaging/dist/criolle-pill_<version>_all.deb`. The `dist/` folder is not versioned.
 
-Para revisarlo antes de instalar:
+To review before installing:
 
 ```sh
 dpkg-deb --info     dist/criolle-pill_0.1.0_all.deb
 dpkg-deb --contents dist/criolle-pill_0.1.0_all.deb
 ```
 
-## Instalar, actualizar y desinstalar
+## Install, update and uninstall
 
 ```sh
-sudo apt install ./dist/criolle-pill_0.1.0_all.deb   # instala o actualiza, resolviendo dependencias
+sudo apt install ./dist/criolle-pill_0.1.0_all.deb   # installs or updates, resolving dependencies
 sudo apt remove criolle-pill
 ```
 
-La configuración y los datos son del usuario y **no** los toca el paquete:
+Configuration and user data are not touched by the package:
 
 - `~/.config/criolle-pill/` (`config.json`, `guidelines.md`)
-- `~/.cache/criolle-pill/` (log del backend, adjuntos, tareas de fondo)
+- `~/.cache/criolle-pill/` (backend log, attachments, background tasks)
 
-Tampoco cambian entre la versión de dotfiles y la del .deb.
+They also do not change between the dotfiles version and the .deb.
 
-## Pasar de la versión de dotfiles al .deb
+## From dotfiles version to .deb
 
-1. Cierra el pill desde el tray (**Quit**).
-2. Instala el .deb.
-3. Abre **Criolle Pill** desde el menú de aplicaciones o con `criolle-pill`.
-4. En ⚙ apaga y vuelve a prender **Start at login**. Así
-   `~/.config/autostart/criolle-pill.desktop` se reescribe con `Exec=criolle-pill --collapsed`.
-5. Si el atajo de teclado apunta a `scripts/ai-chat-popup`, cámbialo a `criolle-pill`.
-6. Opcional: borra `~/.local/share/applications/zer0sh.criolle.pill.desktop`, que es
-   la copia local de dotfiles. Si no la borras, tapa la del paquete.
+1. Close the pill from the tray (**Quit**).
+2. Install the .deb.
+3. Open **Criolle Pill** from the application menu or with `criolle-pill`.
+4. In ⚙ turn **Start at login** on and off. Thus
+   `~/.config/autostart/criolle-pill.desktop` is rewritten with `Exec=criolle-pill --collapsed`.
+5. If the keyboard shortcut points to `scripts/ai-chat-popup`, change it to `criolle-pill`.
+6. Optional: delete `~/.local/share/applications/zer0sh.criolle.pill.desktop`, which is
+   the local copy of dotfiles. If you don't delete it, it will cover the package one.
 
 ## Tray
 
-El ícono usa StatusNotifierItem, el mismo protocolo que AppIndicator:
+The icon uses StatusNotifierItem, the same protocol as AppIndicator:
 
-- **GNOME:** necesita la extensión *AppIndicator and KStatusNotifierItem Support*
-  (`gnome-shell-extension-appindicator`). En Ubuntu ya viene activa.
-- **KDE, waybar, etc.:** funciona directo.
-- **Clic izquierdo:** muestra u oculta el pill.
-- **Clic derecho:** Hide/Show, Restart, Quit.
-- Para apagar el tray: `CRIOLLE_PILL_NO_TRAY=1 criolle-pill`.
+- **GNOME:** needs the *AppIndicator and KStatusNotifierItem Support* extension
+  (`gnome-shell-extension-appindicator`). In Ubuntu it comes active by default.
+- **KDE, waybar, etc.:** works directly.
+- **Left click:** shows/hides the pill.
+- **Right click:** Hide/Show, Restart, Quit.
+- To turn off the tray: `CRIOLLE_PILL_NO_TRAY=1 criolle-pill`.
 
-Para Hyprland, Sway u otros compositores Wayland, ver [WAYLAND.md](WAYLAND.md).
+For Hyprland, Sway or other Wayland compositors, see [WAYLAND.md](WAYLAND.md).
 
-## Publicar una versión (cuando el repo tenga el workflow)
+## Publish a version (when the repo has the workflow)
 
 ```sh
-echo 0.2.0 > ai-agent/chat/packaging/VERSION   # opcional, sirve como referencia
+echo 0.2.0 > ai-agent/chat/packaging/VERSION   # optional, serves as reference
 git tag criolle-pill-v0.2.0
 git push origin criolle-pill-v0.2.0
 ```
 
-El tag dispara el workflow: construye el paquete, lo sube como artifact y crea el
-release con el `.deb` adjunto. Desde *Run workflow* se puede construir sin publicar
-un release.
+The tag triggers the workflow: builds the package, uploads it as artifact and creates the
+release with the `.deb` attached. From *Run workflow* the build can be done without publishing
+a release.

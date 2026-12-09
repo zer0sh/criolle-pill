@@ -39,15 +39,11 @@ Spanish word for something homegrown, local, ours: a nod to Colombia.
 
 ## Demo
 
-A lightweight video demo (96 KiB) showing Criolle Pill running on Hyprland, expanding/collapsing, and interacting in Spanish:
+![Demo de Criolle Pill en Hyprland](demo.gif)
 
-<video width="100%" controls>
-  <source src="demo_webm.webm" type="video/webm">
-  Your browser does not support the video tag.
-</video>
+*GIF animado (2.6 KiB) que muestra: notch en el borde, expansión al hacer clic, entrada de texto y respuesta del agente. Demo en español.*
 
-*Video demonstrates: notch expansion, chat input, agent response, and collapse behavior.*
-
+[Ver video WebM original →](https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm)
 ---
 
 ## Hyprland Configuration

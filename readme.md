@@ -30,6 +30,38 @@ Built with GTK4 + Libadwaita and Python. No Electron, no web view.
 born from mixing and are made to be understood. The double **ll** is a wink to *criollo*, the
 Spanish word for something homegrown, local, ours: a nod to Colombia.
 
+---
+
+## Tested Compatibility
+
+- **Ubuntu 24.04 LTS** with **GNOME Wayland** — transparency and CSS priority work correctly
+- **Hyprland** — configuration in `~/.config/hypr/window.conf` with `ignore_alpha 0`, no `blur on`, and `workspaceRule = move` (see `docs/hyprland_config.md`)
+
+## Demo
+
+A lightweight video demo (96 KiB) showing Criolle Pill running on Hyprland, expanding/collapsing, and interacting in Spanish:
+
+<video width="100%" controls>
+  <source src="demo_webm.webm" type="video/webm">
+  Your browser does not support the video tag.
+</video>
+
+*Video demonstrates: notch expansion, chat input, agent response, and collapse behavior.*
+
+---
+
+## Hyprland Configuration
+
+If you're running Criolle Pill on Hyprland, check the dedicated guide in `docs/hyprland_config.md`
+for configuration details to avoid common issues with transparency, borders, and workspace
+behavior. The guide covers:
+
+- `ignore_alpha 0` instead of the problematic `0.5` float value
+- Removing `blur on` to eliminate visual artifacts
+- `workspaceRule = move` to keep the window following you between desktops
+
+See [docs/hyprland_config.md](/home/zero/Workspace/personal/criolle/docs/hyprland_config.md) for the full guide.
+
 ## Features
 
 - **Floating pill:** collapses to a notch when you click elsewhere and expands with a spring

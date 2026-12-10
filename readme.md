@@ -39,11 +39,11 @@ Spanish word for something homegrown, local, ours: a nod to Colombia.
 
 ## Demo
 
-A demo video showing Criolle Pill on the desktop (workspace 4), collapsed into a notch and expanded into the chat panel:
+A demo video showing Criolle Pill on the desktop (workspace 4), with its UI states: the collapsed notch, the expanded chat panel and the settings.
 
 [Watch demo WebM video →](https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm)
 
-*Lightweight WebM format (136 KiB) for easy viewing.*
+*Lightweight WebM format (216 KiB) for easy viewing.*
 ---
 
 ## Hyprland Configuration

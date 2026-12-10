@@ -47,32 +47,15 @@ paths resolve against it.
 ## One-line prompts (copy-paste)
 
 When using a simple model (no tool support), send one of these as the
-message. The model should respond with the command(s) to run (it cannot
-execute them itself):
+message. The model should answer with the command to run (it cannot
+execute it itself). Each entry shows the expected answer:
 
-- Create a file `notes.txt` in the current directory with the content `Hola`:
-
-  "Create a file named notes.txt in the current directory with the content Hola"
-
-- List the files in the current directory:
-
-  "List the files in the current directory"
-
-- Read the file `notes.txt`:
-
-  "Read the file notes.txt"
-
-- Mute the PC (PulseAudio default sink):
-
-  "Mute the PC by running: pactl set-sink-mute @DEFAULT_SINK@ 1"
-
-- Unmute the PC:
-
-  "Unmute the PC by running: pactl set-sink-mute @DEFAULT_SINK@ 0"
-
-- Run a shell command, for example `echo hello`:
-
-  "Run the command echo hello"
+- "List the files in the current directory" -> answer: `ls`
+- "Read the file notes.txt" -> answer: `cat notes.txt`
+- "Create a file named notes.txt in the current directory with the content Hola" -> answer: `echo 'Hola' > notes.txt`
+- "Mute the PC" -> answer: `pactl set-sink-mute @DEFAULT_SINK@ 1`
+- "Unmute the PC" -> answer: `pactl set-sink-mute @DEFAULT_SINK@ 0`
+- "Run the command echo hello" -> answer: `echo hello`
 
 ## Notes
 

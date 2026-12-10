@@ -42,6 +42,11 @@
     .badge strong { color: var(--text); }
     .hero-img { margin: 2rem 0; max-width: 560px; width: 100%; border-radius: 12px; border: 1px solid #1f2937; background: #000; }
     .demo-video { display: block; width: 100%; max-width: 760px; height: auto; aspect-ratio: 8 / 5; margin: 1.25rem auto; border-radius: 12px; border: 1px solid #1f2937; background: #000; }
+    .demo-video-wrap { display: flex; justify-content: center; margin: 1.25rem 0; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .gallery figure { background: var(--card); border: 1px solid #1f2937; border-radius: 12px; overflow: hidden; }
+    .gallery img { width: 100%; height: auto; display: block; }
+    .gallery figcaption { padding: 0.5rem 0.75rem; color: var(--muted); font-size: 0.85rem; text-align: center; }
     section { max-width: 800px; margin: 0 auto; padding: 3rem 1rem; }
     h2 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--accent); }
     ul { list-style: disc inside; color: var(--muted); padding-left: 1rem; }
@@ -81,9 +86,27 @@
 <section>
   <h2>Demo</h2>
   <p>A demo video showing Criolle Pill on the desktop (workspace 4): the collapsed notch, the expanded chat panel and the settings drawer (Engine: Ollama).</p>
-  <video class="demo-video" src="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm"
+  <div class="demo-video-wrap">
+    <video class="demo-video" src="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm"
          controls preload="metadata"></video>
+  </div>
   <p><a href="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm">Watch the WebM video on GitHub</a></p>
+
+  <h3 style="margin-top:2rem;font-size:1.125rem;">Gallery</h3>
+  <div class="gallery">
+    <figure>
+      <img src="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/img/notch.png" alt="Collapsed notch">
+      <figcaption>Collapsed notch</figcaption>
+    </figure>
+    <figure>
+      <img src="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/img/chat.png" alt="Chat panel with the Ollama engine">
+      <figcaption>Chat panel (Ollama engine)</figcaption>
+    </figure>
+    <figure>
+      <img src="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/img/settings.png" alt="Settings drawer with the Ollama engine selected">
+      <figcaption>Settings drawer (Ollama engine)</figcaption>
+    </figure>
+  </div>
 </section>
 
 <section>

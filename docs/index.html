@@ -136,6 +136,7 @@
       <button type="button" class="slider-dot" data-slide="2" aria-label="Show image 3"></button>
     </div>
   </div>
+  <p>Use the slider arrows or the dots to move through the three screenshots: the collapsed notch, the expanded chat panel and the settings drawer with the Ollama engine selected. The video above shows the same states in motion on the desktop: the pill starts collapsed into the notch, expands into the chat panel, opens the settings drawer and collapses again.</p>
 </section>
 
 <section>
@@ -149,7 +150,13 @@
     <li><strong>Attachments</strong> via drag &amp; drop, clip button or Ctrl+V</li>
     <li><strong>Tray icon</strong> and start-at-login toggle</li>
     <li><strong>Local only</strong> — backend listens on 127.0.0.1, nothing leaves your machine</li>
+    <li><strong>Markdown rendering</strong> — headings, lists, inline code, code blocks with a copy button, links and tables with aligned numeric columns.</li>
+    <li><strong>Attachments</strong> — drag &amp; drop, the clip button or Ctrl+V; files are inserted as <code>@path</code> and pasted images are cached and shared with the agent.</li>
+    <li><strong>Stop anytime</strong> — the Stop button cancels the running request (and kills the agent subprocess) with nothing left orphaned.</li>
+    <li><strong>Placement</strong> — sit at the top, at the bottom or anywhere you drag it, on the monitor you choose; if that monitor disappears the pill falls back to another one.</li>
+    <li><strong>System tray &amp; autostart</strong> — optional tray icon and a start-at-login toggle that launches the pill collapsed into the notch.</li>
   </ul>
+  <p>The pill collapses into a small always-on-top notch when it loses focus and expands with a spring animation when clicked. Each engine keeps its own session, restored when you switch back, with a "resumed session" divider marking where the previous conversation ended.</p>
 </section>
 
 <section>
@@ -159,6 +166,23 @@
 sudo apt install ./criolle-pill_*_all.deb
 criolle-pill</code></pre>
   <p>Or build from source — see the <a href="https://github.com/zer0sh/criolle-pill#readme">README</a>.</p>
+
+  <h3>Requirements</h3>
+  <ul>
+    <li>Python ≥ 3.10 with PyGObject, GTK 4 and Libadwaita 1.</li>
+    <li>At least one agent CLI, signed in: Claude Code (<code>claude auth login</code>) or OpenCode (<code>opencode auth login</code>).</li>
+    <li>Optional, for the Ollama engine: a running Ollama server (<code>ollama serve</code>) with at least one model pulled.</li>
+  </ul>
+
+  <h3>Running it</h3>
+  <pre style="background:#12141d;border:1px solid #1f2937;border-radius:8px;padding:1rem;overflow:auto"><code>criolle-pill               # open the pill
+criolle-pill --collapsed   # start as the notch (autostart)</code></pre>
+  <p>Running it again toggles the panel open and closed. The launcher makes sure the local backend is running before opening the window, and the settings gear inside the pill has a <em>Start at login</em> toggle if you want it always there as a notch.</p>
+
+  <h3>Building the .deb yourself</h3>
+  <p>Only Bash and <code>dpkg-deb</code> are needed:</p>
+  <pre style="background:#12141d;border:1px solid #1f2937;border-radius:8px;padding:1rem;overflow:auto"><code>./packaging/build-deb.sh
+sudo apt install ./packaging/dist/criolle-pill_0.1.0_all.deb</code></pre>
 </section>
 
 <section>
@@ -171,6 +195,7 @@ criolle-pill</code></pre>
     <li><strong>Background tasks</strong> — <code>/bg &lt;task&gt;</code> runs read-only work in parallel (up to 3) while you keep chatting.</li>
     <li><strong>Sessions</strong> — each engine keeps its own session; switching engines restores where you left off, with a "resumed session" divider.</li>
   </ul>
+  <p>Every connector exposes the same contract: <code>stream(prompt, session_id, settings)</code> yields typed events (<code>init</code>, <code>status</code>, <code>delta</code>, <code>tool</code>, <code>done</code>, <code>error</code>, <code>cancelled</code>) that the window renders identically no matter which engine produced them. Tool calls are reported as a live status line ("Reading config.py…"), cancellations go through a shared registry so both subprocess agents and HTTP streams can be stopped cleanly, and the backend job runner executes background tasks as separate read-only sessions, up to three at a time.</p>
 </section>
 
 <section>
@@ -184,6 +209,14 @@ criolle-pill</code></pre>
     <li><strong>Git commit</strong> — <code>git add -A &amp;&amp; git commit -m "message"</code></li>
   </ul>
   <p>The runbook already lives in <a href="https://github.com/zer0sh/criolle-pill/blob/main/docs/runbook.md" style="color:var(--accent);text-decoration:none;">docs/runbook.md</a>: it documents which local models support tools, the one-line prompts for these actions and the command each one should produce.</p>
+  <p>The same pattern extends to other simple, reversible local actions:</p>
+  <ul>
+    <li><strong>Volume up / down</strong> — <code>pactl set-sink-volume @DEFAULT_SINK@ +5%</code></li>
+    <li><strong>Screenshot the desktop</strong> — <code>grim ~/Pictures/shot.png</code></li>
+    <li><strong>Show disk usage</strong> — <code>df -h</code></li>
+    <li><strong>List recent files</strong> — <code>ls -lt ~ | head</code></li>
+  </ul>
+  <p>Because these go through plain shell commands, they also work with tool-capable models through the Ollama engine's <code>run_command</code> tool — the runbook simply makes the intent explicit enough for the smallest models to answer with the right command.</p>
 </section>
 
 <section>
@@ -202,6 +235,32 @@ sudo apt remove criolle-pill
 sudo apt purge criolle-pill
 rm -rf ~/.config/criolle-pill ~/.cache/criolle-pill</code></pre>
   <p>Removing the package keeps your configuration in <code>~/.config/criolle-pill</code>; use <code>apt purge</code> plus the <code>rm -rf</code> above if you want everything gone.</p>
+
+  <h3>Where is the configuration stored?</h3>
+  <p>Everything lives under your XDG directories:</p>
+  <ul>
+    <li><strong>Main configuration:</strong> <code>~/.config/criolle-pill/config.json</code> (or <code>$XDG_CONFIG_HOME/criolle-pill/config.json</code>) — one JSON file shared by the backend and the window: the active engine, per-engine model/effort/mode, working directory, window position and the last session per engine.</li>
+    <li><strong>Ollama session history:</strong> <code>~/.cache/criolle-pill/ollama-sessions/&lt;session-id&gt;.json</code> — Ollama has no server-side sessions, so the connector persists each conversation locally and restores it when you come back.</li>
+    <li><strong>Logs and caches:</strong> <code>~/.cache/criolle-pill/</code> — backend log, pasted-attachment cache and similar runtime files.</li>
+  </ul>
+  <p>A minimal configuration looks like this:</p>
+  <pre style="background:#12141d;border:1px solid #1f2937;border-radius:8px;padding:1rem;overflow:auto"><code>{
+  "chat":     {"engine": "ollama", "cwd": "~/Workspace"},
+  "claude":   {"model": "", "effort": "medium", "mode": "auto"},
+  "opencode": {"model": ""},
+  "ollama":   {"model": "llama3.2:3b"},
+  "session":  {"ollama": {"id": "ollama-…", "cwd": "~/Workspace"}}
+}</code></pre>
+  <p>You don't need to edit the file by hand — changes made in the settings gear inside the pill are saved through the backend — but editing it directly (then restarting the pill) is the fastest way to switch defaults, for example the default Ollama model. Deleting the file resets everything to defaults.</p>
+
+  <h3>Which Ollama models can use tools?</h3>
+  <p>Run <code>ollama show &lt;model&gt;</code> and look for <code>tools</code> under <em>Capabilities</em>. Models like <code>llama3.2:3b</code> or <code>qwen2.5-coder:3b</code> support tool calling and get the full agent loop (read/write/edit/run); models without it (for example <code>phi3:mini</code>) automatically fall back to plain chat. With no model selected, Criolle uses the first model returned by your Ollama server.</p>
+
+  <h3>Ollama does not appear in the engine selector</h3>
+  <p>The window loads the engine list when it starts. If you updated the package or restarted the backend, restart the pill window (<code>pkill -f gtk_window.py</code>, then launch it again) so it reloads the list. Also make sure the Ollama server is reachable at <code>http://127.0.0.1:11434</code> — the engine is marked unavailable when it is not.</p>
+
+  <h3>How do I start it at login?</h3>
+  <p>Use the <em>Start at login</em> toggle in the settings drawer, or create an autostart entry that runs <code>criolle-pill --collapsed</code> so it begins as the notch.</p>
 </section>
 
 <footer>

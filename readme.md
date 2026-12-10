@@ -19,8 +19,8 @@ Built with GTK4 + Libadwaita and Python. No Electron, no web view.
 </p>
 
 <p align="center">
-  <img src="img/chat.png" alt="Chat with a table and a code block" width="420">
-  <img src="img/settings.png" alt="Settings drawer" width="420">
+  <img src="img/chat.png" alt="Chat panel with the Ollama engine" width="420">
+  <img src="img/settings.png" alt="Settings drawer with the Ollama engine selected" width="420">
 </p>
 <p align="center"><sub>Chat with tables and code blocks · Settings: engine, model, position, background tasks and a resource snapshot</sub></p>
 

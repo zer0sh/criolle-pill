@@ -82,6 +82,10 @@
     .copy-btn { background: var(--card); color: var(--text); border: 1px solid #1f2937; border-radius: 8px; padding: 0 0.9rem; cursor: pointer; font: inherit; font-size: 0.85rem; white-space: nowrap; transition: background 0.2s ease, color 0.2s ease; }
     .copy-btn:hover { background: var(--accent); color: #000; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; color: var(--accent); }
+    .flow p { margin-bottom: 1rem; }
+    .flow h3 { margin: 1.75rem 0 0.5rem; }
+    .flow ul { margin-bottom: 1rem; }
+    .flow pre { margin-bottom: 1rem; }
     footer { border-top: 1px solid #1f2937; padding: 2rem 1rem 4rem; text-align: center; color: var(--muted); font-size: 0.875rem; }
     @media (max-width: 640px) { h1 { font-size: 1.75rem; } }
   </style>
@@ -147,7 +151,7 @@
   <p>Use the slider arrows or the dots to move through the three screenshots: the collapsed notch, the expanded chat panel and the settings drawer with the Ollama engine selected. The video above shows the same states in motion on the desktop: the pill starts collapsed into the notch, expands into the chat panel, opens the settings drawer and collapses again.</p>
 </section>
 
-<section>
+<section class="flow">
   <h2>What it is</h2>
   <p>Criolle Pill is a small floating chat that lives at the edge of your screen. Click it to expand into a full chat panel, click away to collapse it back into a notch. It streams answers from your local agent CLI and supports background read-only tasks, attachments, model selection, and a tray icon.</p>
   <ul>
@@ -167,7 +171,7 @@
   <p>The pill collapses into a small always-on-top notch when it loses focus and expands with a spring animation when clicked. Each engine keeps its own session, restored when you switch back, with a "resumed session" divider marking where the previous conversation ended.</p>
 </section>
 
-<section>
+<section class="flow">
   <h2>Install</h2>
   <p>Grab the latest <code>.deb</code> from GitHub Releases:</p>
   <pre style="background:#12141d;border:1px solid #1f2937;border-radius:8px;padding:1rem;overflow:auto"><code>wget https://github.com/zer0sh/criolle-pill/releases/latest/download/criolle-pill_*_all.deb
@@ -193,7 +197,7 @@ criolle-pill --collapsed   # start as the notch (autostart)</code></pre>
 sudo apt install ./packaging/dist/criolle-pill_0.1.0_all.deb</code></pre>
 </section>
 
-<section>
+<section class="flow">
   <h2>Integration</h2>
   <p>Criolle Pill is split in two: a small local backend and the GTK window, talking over HTTP on <code>127.0.0.1:17890</code>. Engines are pluggable connectors, so adding one means implementing the same streaming interface (<code>stream</code>, <code>models</code>, <code>history</code>).</p>
   <ul>
@@ -206,7 +210,7 @@ sudo apt install ./packaging/dist/criolle-pill_0.1.0_all.deb</code></pre>
   <p>Every connector exposes the same contract: <code>stream(prompt, session_id, settings)</code> yields typed events (<code>init</code>, <code>status</code>, <code>delta</code>, <code>tool</code>, <code>done</code>, <code>error</code>, <code>cancelled</code>) that the window renders identically no matter which engine produced them. Tool calls are reported as a live status line ("Reading config.py…"), cancellations go through a shared registry so both subprocess agents and HTTP streams can be stopped cleanly, and the backend job runner executes background tasks as separate read-only sessions, up to three at a time.</p>
 </section>
 
-<section>
+<section class="flow">
   <h2>Future plans</h2>
   <p>Next up: a <strong>runbook</strong> so that even a small local Ollama model — one without tool calling — can carry out simple everyday actions on your machine from a single line. The idea: each natural-language request maps to one known local command, documented in the runbook.</p>
   <ul>
@@ -223,7 +227,7 @@ sudo apt install ./packaging/dist/criolle-pill_0.1.0_all.deb</code></pre>
   <p>The runbook already lives in <a href="https://github.com/zer0sh/criolle-pill/blob/main/docs/runbook.md" style="color:var(--accent);text-decoration:none;">docs/runbook.md</a>: it documents which local models support tools, the one-line prompts for these actions and the command each one should produce. Because these go through plain shell commands, they also work with tool-capable models through the Ollama engine's <code>run_command</code> tool — the runbook simply makes the intent explicit enough for the smallest models to answer with the right command.</p>
 </section>
 
-<section>
+<section class="flow">
   <h2>FAQ</h2>
 
   <h3>How do I uninstall Criolle Pill?</h3>

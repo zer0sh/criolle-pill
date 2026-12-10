@@ -39,7 +39,7 @@ Spanish word for something homegrown, local, ours: a nod to Colombia.
 
 ## Demo
 
-A demo video showing Criolle Pill on the desktop (workspace 4): the collapsed notch, the expanded chat panel and the settings drawer (Engine: Ollama).
+A demo video showing Criolle Pill on the desktop: the collapsed notch, the expanded chat panel and the settings drawer (Engine: Ollama).
 
 [Watch demo WebM video →](https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm)
 

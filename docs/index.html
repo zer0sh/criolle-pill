@@ -154,6 +154,31 @@ criolle-pill</code></pre>
   <p>Or build from source — see the <a href="https://github.com/zer0sh/criolle-pill#readme">README</a>.</p>
 </section>
 
+<section>
+  <h2>Integration</h2>
+  <p>Criolle Pill is split in two: a small local backend and the GTK window, talking over HTTP on <code>127.0.0.1:17890</code>. Engines are pluggable connectors, so adding one means implementing the same streaming interface (<code>stream</code>, <code>models</code>, <code>history</code>).</p>
+  <ul>
+    <li><strong>Claude Code &amp; OpenCode</strong> — connectors that drive their agent CLIs and stream tool calls live.</li>
+    <li><strong>Ollama</strong> — a connector that talks directly to the local Ollama server (<code>127.0.0.1:11434</code>) and owns the agent loop: it exposes <code>read_file</code>, <code>list_dir</code>, <code>write_file</code>, <code>edit_file</code> and <code>run_command</code> tools to the model. Models without tool support fall back to plain chat.</li>
+    <li><strong>Local API</strong> — <code>/engines</code> (engines and models), <code>/chat</code> (streaming chat), <code>/settings</code> (persisted configuration), <code>/history</code> (session restore) and <code>/cancel</code> (stop the running request).</li>
+    <li><strong>Background tasks</strong> — <code>/bg &lt;task&gt;</code> runs read-only work in parallel (up to 3) while you keep chatting.</li>
+    <li><strong>Sessions</strong> — each engine keeps its own session; switching engines restores where you left off, with a "resumed session" divider.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Future plans</h2>
+  <p>Next up: a <strong>runbook</strong> so that even a small local Ollama model — one without tool calling — can carry out simple everyday actions on your machine from a single line. The idea: each natural-language request maps to one known local command, documented in the runbook.</p>
+  <ul>
+    <li><strong>Wi-Fi on/off</strong> — <code>nmcli radio wifi off</code></li>
+    <li><strong>Bluetooth on/off</strong> — <code>bluetoothctl power off</code></li>
+    <li><strong>Mute / unmute</strong> — <code>pactl set-sink-mute @DEFAULT_SINK@ 1</code></li>
+    <li><strong>Create files</strong> — <code>echo 'Hola' &gt; notes.txt</code></li>
+    <li><strong>Git commit</strong> — <code>git add -A &amp;&amp; git commit -m "message"</code></li>
+  </ul>
+  <p>The runbook already lives in <a href="https://github.com/zer0sh/criolle-pill/blob/main/docs/runbook.md" style="color:var(--accent);text-decoration:none;">docs/runbook.md</a>: it documents which local models support tools, the one-line prompts for these actions and the command each one should produce.</p>
+</section>
+
 <footer>
   <p>Maintained by <a href="https://github.com/zer0sh" style="color:var(--accent);text-decoration:none;">zer0sh</a> · Source on <a href="https://github.com/zer0sh/criolle-pill" style="color:var(--accent);text-decoration:none;">GitHub</a> · License: GPL-3+</p>
 </footer>

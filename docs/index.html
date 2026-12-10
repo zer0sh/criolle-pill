@@ -73,6 +73,10 @@
       font-weight: 600;
     }
     .cta:hover { background: #93c5fd; }
+    .install-box { max-width: 640px; margin: 1.5rem auto 0; text-align: center; }
+    .install-box pre { background: #0d0f14; border: 1px solid #1f2937; border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; text-align: left; font-size: 0.9rem; margin-bottom: 1rem; }
+    .install-box code { color: #e5e7eb; }
+    .install-box .cta { margin-top: 0; }
     footer { border-top: 1px solid #1f2937; padding: 2rem 1rem 4rem; text-align: center; color: var(--muted); font-size: 0.875rem; }
     @media (max-width: 640px) { h1 { font-size: 1.75rem; } }
   </style>
@@ -91,7 +95,10 @@
   </div>
   <img src="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/img/notch.png" alt="Criolle Pill notch" class="hero-img">
   <p style="margin-top:1rem;color:var(--muted);font-size:0.9rem;">Collapsed notch at the edge of the screen</p>
-  <a href="https://zer0sh.github.io/criolle-pill/" class="cta">Visit site → Download .deb</a>
+  <div class="install-box">
+    <pre><code>$ curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/install.sh | bash</code></pre>
+    <a href="https://github.com/zer0sh/criolle-pill/releases/latest" class="cta">Get the installer from Releases</a>
+  </div>
 </header>
 
 <section>

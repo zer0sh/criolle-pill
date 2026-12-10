@@ -5,8 +5,10 @@
   "chat":     {"engine": "claude", "cwd": "/home/me"},
   "claude":   {"model": "", "effort": "medium", "mode": "auto"},
   "opencode": {"model": ""},
+  "ollama": {"model": ""},
   "window":   {"position": "top", "monitor": null, "animate": true, ...},
-  "session":  {"claude": {"id": "…", "cwd": "…"}, "opencode": {"id": "ses_…", "cwd": "…"}}
+  "session":  {"claude": {"id": "…", "cwd": "…"}, "opencode": {"id": "ses_…", "cwd": "…"},
+               "ollama": {"id": "…", "cwd": "…"}}
 }
 
 One section per engine (named after its connector id); the session section
@@ -74,6 +76,8 @@ DEFAULTS: Dict[str, Dict[str, Any]] = {
     "chat": {"engine": "claude", "cwd": str(Path.home())},
     "claude": {"model": "", "effort": "medium", "mode": "auto"},
     "opencode": {"model": ""},
+  "ollama": {"model": ""},
+    "ollama": {"model": ""},
     "window": {
         "position": "top",
         "free_cx": None,

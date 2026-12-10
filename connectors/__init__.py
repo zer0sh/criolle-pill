@@ -9,11 +9,13 @@ from .agy import AgyConnector, OrchestratorConnector
 from .base import Connector, cancel_request
 from .claude import ClaudeConnector
 from .generic import CodexConnector
+from .ollama import OllamaConnector
 from .opencode import OpenCodeConnector
 
 CONNECTORS: List[Connector] = [
     ClaudeConnector(),
     OpenCodeConnector(),
+    OllamaConnector(),
     OrchestratorConnector(),
     AgyConnector(),
     CodexConnector(),

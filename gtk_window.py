@@ -123,6 +123,8 @@ ENGINE_FALLBACK: Dict[str, Dict[str, Any]] = {
                "resume": "claude --resume {id}", "models": [], "available": True},
     "opencode": {"id": "opencode", "name": "OpenCode", "efforts": [], "resume": "opencode -s {id}",
                  "models": [], "available": True},
+    "ollama": {"id": "ollama", "name": "Ollama", "efforts": [], "resume": "",
+               "models": [], "available": True},
 }
 DEFAULT_ENGINE = "claude"
 APP_NAME = "Criolle Pill"

@@ -19,7 +19,7 @@ import shlex
 import shutil
 import subprocess
 import threading
-from typing import Any, Dict, Iterator, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 
 Event = Dict[str, Any]
 Turn = Tuple[str, str]  # ("user" | "assistant", text)
@@ -28,17 +28,44 @@ Turn = Tuple[str, str]  # ("user" | "assistant", text)
 # ── Running requests (for /cancel) ───────────────────────────────────────────
 _RUNNING: Dict[str, subprocess.Popen] = {}
 _CANCELLED: set = set()
+# Connectors that don't spawn a CLI (e.g. the Ollama HTTP one) register a callback
+# here so /cancel can interrupt them too.
+_CANCEL_CALLBACKS: Dict[str, Callable[[], None]] = {}
 _LOCK = threading.Lock()
 STDERR_TAIL = 8_000  # bytes of a CLI's stderr kept for error messages
 
 
+def register_cancel_callback(request_id: str, callback: Callable[[], None]) -> None:
+    """Let `callback` abort a request that has no subprocess to terminate."""
+    if not request_id:
+        return
+    with _LOCK:
+        _CANCEL_CALLBACKS[request_id] = callback
+
+
+def unregister_cancel_callback(request_id: str) -> None:
+    if not request_id:
+        return
+    with _LOCK:
+        _CANCEL_CALLBACKS.pop(request_id, None)
+
+
 def cancel_request(request_id: str) -> bool:
-    """Stop the CLI process behind a running /chat request."""
+    """Stop the work behind a running /chat request (CLI process or HTTP stream)."""
     with _LOCK:
         proc = _RUNNING.get(request_id)
-        if proc is None:
+        callback = _CANCEL_CALLBACKS.pop(request_id, None)
+        if proc is None and callback is None:
             return False
-        _CANCELLED.add(request_id)
+        if proc is not None:
+            _CANCELLED.add(request_id)
+    if callback is not None:
+        try:
+            callback()
+        except Exception:  # noqa: BLE001 - cancellation must never raise
+            pass
+    if proc is None:
+        return True
     proc.terminate()
     try:
         proc.wait(timeout=2)
@@ -136,15 +163,15 @@ def describe_tool(name: str, args: Dict[str, Any]) -> str:
 
     key = name.lower().replace("_", "")
     path = args.get("file_path") or args.get("filePath") or args.get("path")
-    if key == "read" and path:
+    if key in ("read", "readfile") and path:
         return f"Reading {base(path)}"
-    if key in ("edit", "multiedit", "patch", "applypatch") and path:
+    if key in ("edit", "multiedit", "patch", "applypatch", "editfile") and path:
         return f"Editing {base(path)}"
-    if key == "write" and path:
+    if key in ("write", "writefile") and path:
         return f"Writing {base(path)}"
-    if key in ("list", "ls") and path:
+    if key in ("list", "ls", "listdir") and path:
         return f"Listing {base(path)}"
-    if key in ("bash", "shell"):
+    if key in ("bash", "shell", "runcommand"):
         return f"Running {short(args.get('description') or args.get('command') or 'a command')}"
     if key in ("grep", "glob") and args.get("pattern"):
         return f"Searching {short(args['pattern'], 36)}"

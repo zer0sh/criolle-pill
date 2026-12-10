@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Criolle Pill — Floating chat for Claude Code and OpenCode</title>
+  <title>Criolle Pill — Floating chat for Claude Code, OpenCode and Ollama</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -64,7 +64,7 @@
 
 <header>
   <h1>Criolle Pill <strong>0.1.0</strong></h1>
-  <p class="subtitle">A floating GTK4 + Libadwaita chat pill for coding agents on the Linux desktop. Talks to <strong>Claude Code</strong> and <strong>OpenCode</strong>. No Electron, no web view.</p>
+  <p class="subtitle">A floating GTK4 + Libadwaita chat pill for coding agents on the Linux desktop. Talks to <strong>Claude Code</strong>, <strong>OpenCode</strong> and <strong>Ollama</strong>. No Electron, no web view.</p>
   <div class="badges">
     <span class="badge"><strong>License:</strong> GPL-3+</span>
     <span class="badge"><strong>Python:</strong> ≥ 3.10</span>
@@ -78,10 +78,20 @@
 </header>
 
 <section>
+  <h2>Demo</h2>
+  <p>A demo video showing Criolle Pill on the desktop (workspace 4), collapsed into a notch
+  and expanded into the chat panel.</p>
+  <video src="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm"
+         controls width="640" style="max-width:100%;border-radius:12px;border:1px solid #1f2937;"></video>
+  <p><a href="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm">Watch the WebM video on GitHub</a></p>
+</section>
+
+<section>
   <h2>What it is</h2>
   <p>Criolle Pill is a small floating chat that lives at the edge of your screen. Click it to expand into a full chat panel, click away to collapse it back into a notch. It streams answers from your local agent CLI and supports background read-only tasks, attachments, model selection, and a tray icon.</p>
   <ul>
-    <li><strong>Claude Code &amp; OpenCode</strong> — switchable engines, each with its own session</li>
+    <li><strong>Claude Code, OpenCode &amp; Ollama</strong> — switchable engines, each with its own session</li>
+    <li><strong>Ollama</strong> — local models with tools (read, list, write, edit and run a command)</li>
     <li><strong>Streaming answers</strong> with live tool-status and a Stop button</li>
     <li><strong>Background tasks</strong> (<code>/bg</code>) that run in parallel and notify when done</li>
     <li><strong>Attachments</strong> via drag &amp; drop, clip button or Ctrl+V</li>

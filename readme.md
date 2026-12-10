@@ -9,7 +9,7 @@
 
 A small floating chat for coding agents on the Linux desktop. It sits at the edge of the
 screen as a notch, expands into a chat panel when you need it, and talks to the agent CLIs
-you already use: **Claude Code** and **OpenCode**.
+you already use: **Claude Code**, **OpenCode** and **Ollama**.
 
 Built with GTK4 + Libadwaita and Python. No Electron, no web view.
 
@@ -43,7 +43,7 @@ A demo video showing Criolle Pill running on Hyprland, expanding/collapsing, and
 
 [Watch demo WebM video →](https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm)
 
-*Lightweight WebM format (96 KiB) for easy viewing.*
+*Lightweight WebM format (144 KiB) for easy viewing.*
 ---
 
 ## Hyprland Configuration
@@ -57,15 +57,19 @@ behavior. The guide covers:
 - `workspaceRule = move` to keep the window following you between desktops
 
 See [docs/hyprland_config.md](/home/zero/Workspace/personal/criolle/docs/hyprland_config.md) for the full guide.
+A system runbook for simple models (to give a simple model enough instructions) is in [docs/runbook.md](docs/runbook.md).
 
 ## Features
 
 - **Floating pill:** collapses to a notch when you click elsewhere and expands with a spring
   animation. It can sit at the top, at the bottom or anywhere you drag it, on the monitor you
   choose. If that monitor is unplugged, the pill falls back to another one.
-- **Engines:** Claude Code or OpenCode, switchable at any time. Each engine keeps its own
+- **Engines:** Claude Code, OpenCode or Ollama, switchable at any time. Each engine keeps its own
   session, which is restored when you switch back, with a "resumed session" divider.
 - **Model and effort:** a searchable model list per engine, plus an effort level for Claude.
+- **Ollama:** local models with tools (read, list, write, edit and run a command);
+  the model list comes from the running Ollama server. Models without tool support
+  fall back to plain chat.
 - **Streaming answers:** a live tool-status line ("Reading config.py…"), and a Stop button
   that kills the agent process with nothing left orphaned.
 - **Markdown rendering:** headings, lists, inline code, code blocks with a copy button,
@@ -101,6 +105,8 @@ See [docs/hyprland_config.md](/home/zero/Workspace/personal/criolle/docs/hyprlan
 - At least one agent CLI, signed in:
   - [Claude Code](https://claude.com/claude-code): `claude auth login`
   - [OpenCode](https://opencode.ai): `curl -fsSL https://opencode.ai/v2/install | bash`, then `opencode auth login`
+- Local model server (optional, for the Ollama engine):
+  [Ollama](https://ollama.com) running (`ollama serve`).
 - Optional:
   - a tray host: the *AppIndicator* extension on GNOME, or waybar's tray module;
   - `gtk4-layer-shell` for native Wayland on non-GNOME compositors.

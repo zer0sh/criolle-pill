@@ -186,6 +186,24 @@ criolle-pill</code></pre>
   <p>The runbook already lives in <a href="https://github.com/zer0sh/criolle-pill/blob/main/docs/runbook.md" style="color:var(--accent);text-decoration:none;">docs/runbook.md</a>: it documents which local models support tools, the one-line prompts for these actions and the command each one should produce.</p>
 </section>
 
+<section>
+  <h2>FAQ</h2>
+
+  <h3>How do I uninstall Criolle Pill?</h3>
+  <p>One-line uninstaller (removes the package with <code>apt</code>):</p>
+  <pre style="background:#12141d;border:1px solid #1f2937;border-radius:8px;padding:1rem;overflow:auto"><code>$ curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/uninstall.sh | bash</code></pre>
+
+  <p>Or manually:</p>
+  <pre style="background:#12141d;border:1px solid #1f2937;border-radius:8px;padding:1rem;overflow:auto"><code># stop the running pill and backend first
+pkill -f criolle-pill
+sudo apt remove criolle-pill
+
+# optional: also remove configuration and cached sessions
+sudo apt purge criolle-pill
+rm -rf ~/.config/criolle-pill ~/.cache/criolle-pill</code></pre>
+  <p>Removing the package keeps your configuration in <code>~/.config/criolle-pill</code>; use <code>apt purge</code> plus the <code>rm -rf</code> above if you want everything gone.</p>
+</section>
+
 <footer>
   <p>Maintained by <a href="https://github.com/zer0sh" style="color:var(--accent);text-decoration:none;">zer0sh</a> · Source on <a href="https://github.com/zer0sh/criolle-pill" style="color:var(--accent);text-decoration:none;">GitHub</a> · License: GPL-3+</p>
 </footer>

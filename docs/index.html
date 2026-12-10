@@ -40,7 +40,8 @@
       border: 1px solid #1f2937;
     }
     .badge strong { color: var(--text); }
-    .hero-img { margin: 2rem 0; max-width: 720px; width: 100%; border-radius: 12px; border: 1px solid #1f2937; background: #000; }
+    .hero-img { margin: 2rem 0; max-width: 560px; width: 100%; border-radius: 12px; border: 1px solid #1f2937; background: #000; }
+    .demo-video { display: block; width: 100%; max-width: 760px; height: auto; aspect-ratio: 8 / 5; margin: 1.25rem auto; border-radius: 12px; border: 1px solid #1f2937; background: #000; }
     section { max-width: 800px; margin: 0 auto; padding: 3rem 1rem; }
     h2 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--accent); }
     ul { list-style: disc inside; color: var(--muted); padding-left: 1rem; }
@@ -80,8 +81,8 @@
 <section>
   <h2>Demo</h2>
   <p>A demo video showing Criolle Pill on the desktop (workspace 4): the collapsed notch, the expanded chat panel and the settings drawer (Engine: Ollama).</p>
-  <video src="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm"
-         controls width="640" style="max-width:100%;border-radius:12px;border:1px solid #1f2937;"></video>
+  <video class="demo-video" src="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm"
+         controls preload="metadata"></video>
   <p><a href="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm">Watch the WebM video on GitHub</a></p>
 </section>
 

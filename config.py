@@ -6,6 +6,7 @@
   "claude":   {"model": "", "effort": "medium", "mode": "auto"},
   "opencode": {"model": ""},
   "ollama": {"model": ""},
+  "agy": {"model": "", "effort": "medium", "mode": "auto"},
   "window":   {"position": "top", "monitor": null, "animate": true, ...},
   "session":  {"claude": {"id": "…", "cwd": "…"}, "opencode": {"id": "ses_…", "cwd": "…"},
                "ollama": {"id": "…", "cwd": "…"}}
@@ -76,8 +77,8 @@ DEFAULTS: Dict[str, Dict[str, Any]] = {
     "chat": {"engine": "claude", "cwd": str(Path.home())},
     "claude": {"model": "", "effort": "medium", "mode": "auto"},
     "opencode": {"model": ""},
-  "ollama": {"model": ""},
     "ollama": {"model": ""},
+    "agy": {"model": "", "effort": "medium", "mode": "auto"},
     "window": {
         "position": "top",
         "free_cx": None,

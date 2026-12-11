@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "criolle-pill"
-version = "0.1.0"
+version = "0.2.0"
 description = "Floating GTK4/Libadwaita chat pill for Claude Code and OpenCode on the Linux desktop"
 readme = "readme.md"
 requires-python = ">=3.10"

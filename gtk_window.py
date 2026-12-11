@@ -131,9 +131,20 @@ ENGINE_FALLBACK: Dict[str, Dict[str, Any]] = {
 DEFAULT_ENGINE = "claude"
 APP_NAME = "Criolle Pill"
 APP_ID = "zer0sh.criolle.pill"
+APP_VERSION = "0.2.0"
 HERE = Path(__file__).resolve().parent
 ICONS_DIR = HERE / "icons"
 AUTOSTART_FILE = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "autostart" / "criolle-pill.desktop"
+
+
+def _app_version() -> str:
+    try:
+        v = (HERE / "packaging" / "VERSION").read_text(encoding="utf-8").strip()
+        if v:
+            return v
+    except OSError:
+        pass
+    return APP_VERSION
 
 
 def launch_command() -> str:
@@ -856,6 +867,13 @@ textview.ai-input, textview.ai-input > text {
     padding: 0.14em 0.27em 0.55em 0.68em;
 }
 .ai-code button { min-height: 1.64em; min-width: 1.64em; padding: 0; }
+.ai-terminal {
+    background-color: rgba(0, 0, 0, 0.28);
+    color: @window_fg_color;
+    border: 1px solid alpha(@window_fg_color, 0.12);
+    border-radius: 0.68em;
+    padding: 0.55em 0.68em;
+}
 .ai-table {
     background-color: alpha(@window_fg_color, 0.04);
     border: 1px solid alpha(@window_fg_color, 0.10);
@@ -1377,21 +1395,41 @@ class AiChatWindow(Adw.ApplicationWindow):
         self._render_jobs_list()
 
         res_row = scaled(Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL), "set_spacing", 0.41)
-        res_head = Gtk.Label(label="Resources", xalign=0)
-        res_head.set_hexpand(True)
-        res_row.append(res_head)
+        self.res_info_btn = Gtk.ToggleButton()
+        self.res_info_btn.add_css_class("flat")
+        self.res_info_btn.set_tooltip_text("Show or hide resource usage")
+        res_btn_box = scaled(Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL), "set_spacing", 0.35)
+        res_btn_box.append(Gtk.Image.new_from_icon_name("dialog-information-symbolic"))
+        res_btn_box.append(Gtk.Label(label="Resources", xalign=0))
+        self.res_info_btn.set_child(res_btn_box)
+        self.res_info_btn.connect("toggled", self._on_toggle_resources)
+        res_row.append(self.res_info_btn)
+        res_spacer = Gtk.Box()
+        res_spacer.set_hexpand(True)
+        res_row.append(res_spacer)
         self.res_btn = Gtk.Button(icon_name="view-refresh-symbolic")
         self.res_btn.add_css_class("flat")
         self.res_btn.set_tooltip_text("Measure now (one snapshot, nothing runs in the background)")
+        self.res_btn.set_visible(False)
         self.res_btn.connect("clicked", lambda *_: self._measure_resources())
         res_row.append(self.res_btn)
         settings_box.append(res_row)
+
+        self.res_revealer = Gtk.Revealer()
+        self.res_revealer.set_transition_type(Gtk.RevealerTransitionType.SLIDE_DOWN)
+        self.res_revealer.set_transition_duration(180)
+        self.res_revealer.set_reveal_child(False)
+        term_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        term_box.add_css_class("ai-terminal")
         self.res_label = Gtk.Label(xalign=0)
         self.res_label.add_css_class("caption")
         self.res_label.add_css_class("monospace")
         self.res_label.set_selectable(True)
-        self.res_label.set_text("Open ⚙ or press ↻ to measure")
-        settings_box.append(self.res_label)
+        self.res_label.set_wrap(True)
+        self.res_label.set_text("Press ↻ to measure")
+        term_box.append(self.res_label)
+        self.res_revealer.set_child(term_box)
+        settings_box.append(self.res_revealer)
 
         actions_row = scaled(Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL), "set_spacing", 0.41)
         clear_btn = Gtk.Button(label="Clear session")
@@ -1421,6 +1459,11 @@ class AiChatWindow(Adw.ApplicationWindow):
         self.export_label.set_visible(False)
         settings_box.append(self.export_label)
         self._update_export_buttons()
+
+        version_label = Gtk.Label(label=f"Criolle Pill v{_app_version()}", xalign=0.5)
+        version_label.add_css_class("caption")
+        version_label.add_css_class("dim-label")
+        settings_box.append(version_label)
 
         # Chat area
         self.scrolled = Gtk.ScrolledWindow()
@@ -1848,8 +1891,64 @@ class AiChatWindow(Adw.ApplicationWindow):
         self.set_visible(True)
         self.present()
 
+    @staticmethod
+    def _plain_notification_text(text: str, limit: int = 160) -> str:
+        """Strip Markdown syntax so desktop notifications read cleanly."""
+        s = re.sub(r"```[^\n]*\n?", "", text)
+        s = re.sub(r"`([^`]+)`", r"\1", s)
+        s = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", s)
+        s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
+        s = re.sub(r"^\s{0,3}(?:#{1,6}|>|-|\*|\d+\.)\s+", "", s, flags=re.M)
+        s = re.sub(r"(\*\*|__|\*|_|~~)(.*?)\1", r"\2", s)
+        s = " ".join(s.split()).strip()
+        return s if len(s) <= limit else s[: limit - 1] + "…"
+
+    def _notify(self, title: str, body: str = "", *, sync: bool = False) -> None:
+        """Send a desktop notification via org.freedesktop.Notifications (works on Quickshell/mako/dunst/GNOME)."""
+        params = GLib.Variant(
+            "(susssasa{sv}i)",
+            (APP_NAME, 0, APP_ID, title, body, [], {}, -1),
+        )
+        try:
+            bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+            if sync:
+                bus.call_sync(
+                    "org.freedesktop.Notifications",
+                    "/org/freedesktop/Notifications",
+                    "org.freedesktop.Notifications",
+                    "Notify",
+                    params,
+                    GLib.VariantType.new("(u)"),
+                    Gio.DBusCallFlags.NONE,
+                    500,
+                    None,
+                )
+            else:
+                bus.call(
+                    "org.freedesktop.Notifications",
+                    "/org/freedesktop/Notifications",
+                    "org.freedesktop.Notifications",
+                    "Notify",
+                    params,
+                    GLib.VariantType.new("(u)"),
+                    Gio.DBusCallFlags.NONE,
+                    2000,
+                    None,
+                    None,
+                )
+            return
+        except Exception:
+            pass
+        app = self.get_application()
+        if app is not None:
+            note = Gio.Notification.new(title)
+            if body:
+                note.set_body(body)
+            app.send_notification(None, note)
+
     def restart(self) -> None:
         """Restart backend + window (picks up code/config changes; running answers stop)."""
+        self._notify(APP_NAME, "Reiniciando…", sync=True)
         try:
             with urllib.request.urlopen(f"{BASE_URL}/health", timeout=1) as r:
                 pid = json.loads(r.read().decode("utf-8")).get("pid")
@@ -2073,8 +2172,15 @@ class AiChatWindow(Adw.ApplicationWindow):
 
     def _on_toggle_settings(self, btn: Gtk.ToggleButton) -> None:
         self.settings_revealer.set_reveal_child(btn.get_active())
-        if btn.get_active():
-            self._measure_resources()  # one snapshot each time the drawer opens
+        if btn.get_active() and self.res_revealer.get_reveal_child():
+            self._measure_resources()  # one snapshot when both drawers are open
+
+    def _on_toggle_resources(self, btn: Gtk.ToggleButton) -> None:
+        active = btn.get_active()
+        self.res_revealer.set_reveal_child(active)
+        self.res_btn.set_visible(active)
+        if active:
+            self._measure_resources()
 
     # ── Resource snapshot (on demand only) ───────────────────────────────
     @staticmethod
@@ -2147,11 +2253,18 @@ class AiChatWindow(Adw.ApplicationWindow):
         if service:
             groups.append(("OpenCode svc", [p for root in service for p in tree(root)]))
 
+        time.sleep(0.2)  # let the drawer animation settle before sampling
         t0 = time.monotonic()
-        before = {pid: stats[pid][1] for _, members in groups for pid in members if pid in stats}
+        before = {
+            pid: st[1]
+            for _, members in groups
+            for pid in members
+            if (st := self._proc_stat(pid)) is not None
+        }
         time.sleep(0.5)  # one short CPU sample, then nothing
         elapsed = time.monotonic() - t0
         hz = os.sysconf("SC_CLK_TCK")
+        ncpus = os.cpu_count() or 1
         lines = []
         for name, members in groups:
             rss = cpu = 0.0
@@ -2162,12 +2275,12 @@ class AiChatWindow(Adw.ApplicationWindow):
                     continue
                 alive += 1
                 rss += st[2]
-                cpu += (st[1] - before.get(pid, st[1])) / hz / elapsed * 100
+                cpu += (st[1] - before.get(pid, st[1])) / hz / elapsed * 100 / ncpus
             if not members or not alive:
                 lines.append(f"{name:<14} {'idle' if name.startswith('Agents') else '—'}")
             else:
                 lines.append(f"{name:<14} {rss / 1048576:6.0f} MB  {cpu:5.1f}% CPU")
-        lines.append(time.strftime("snapshot %H:%M:%S · RSS (shared libs counted per process)"))
+        lines.append(time.strftime(f"snapshot %H:%M:%S · RSS · CPU % of {ncpus} threads"))
         return "\n".join(lines)
 
     # ── Export / resume in terminal ──────────────────────────────────────
@@ -2890,6 +3003,9 @@ class AiChatWindow(Adw.ApplicationWindow):
             self._set_status(self._idle_status())
             if self.collapsed:
                 self.morph.add_css_class("attention")
+            if self.collapsed or not self.is_active():
+                preview = self._plain_notification_text(final)
+                self._notify("Criolle says:", preview or "Ready for you.")
         elif kind == "cancelled":
             if partial.strip():
                 view.set_markdown(partial)
@@ -3134,18 +3250,13 @@ class AiChatWindow(Adw.ApplicationWindow):
         self._show_job_result(job)
         if self.collapsed:
             self.morph.add_css_class("attention")
-        app = self.get_application()
-        if app is None:
-            return
         ok = job.get("status") == "done"
-        note = Gio.Notification.new("Background task finished" if ok else f"Background task {job.get('status')}")
+        title = "Background task finished" if ok else f"Background task {job.get('status')}"
         body = job.get("title") or ""
-        first = (job.get("text") or job.get("error") or "").strip().splitlines()
+        first = self._plain_notification_text(job.get("text") or job.get("error") or "", 140)
         if first:
-            body += f"\n{first[0][:140]}"
-        note.set_body(body)
-        note.set_default_action_and_target("app.open-job", GLib.Variant.new_string(job["id"]))
-        app.send_notification(f"job-{job['id']}", note)
+            body = f"{body}\n{first}" if body else first
+        self._notify(title, body.strip())
 
     def open_job(self, job_id: str) -> None:
         job = self._jobs.get(job_id)
@@ -3277,6 +3388,7 @@ def main() -> int:
             holder["win"] = win
             win.present()
             start_tray(application, win)
+            GLib.idle_add(lambda: (win._notify(APP_NAME, "Hey, I'm Criolle, here to help you!"), False)[1])
             if args.draft:
                 GLib.timeout_add(400, lambda: win.set_draft(args.draft) and False)
             if os.environ.get("AI_CHAT_DEBUG"):

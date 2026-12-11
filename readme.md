@@ -1,7 +1,7 @@
 # Criolle Pill
 
 <p align="center">
-  <a href="https://github.com/zer0sh/criolle-pill/actions/workflows/criolle-pill-deb.yml"><img src="https://img.shields.io/github/actions/workflow/status/zer0sh/criolle-pill/criolle-pill-deb.yml?label=build%20deb" alt="Build status"></a>
+  <a href="https://github.com/zer0sh/criolle-pill/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/zer0sh/criolle-pill/release.yml?label=release" alt="Build status"></a>
   <a href="https://github.com/zer0sh/criolle-pill/releases/latest"><img src="https://img.shields.io/github/v/release/zer0sh/criolle-pill?label=latest" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/zer0sh/criolle-pill" alt="License"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-%E2%89%A53.10-blue" alt="Python"></a>
@@ -235,7 +235,7 @@ Create `connectors/<name>.py` with a `Connector` subclass and register it in
 
 ## Releases
 
-`packaging/VERSION` holds the version. The workflow `.github/workflows/criolle-pill-deb.yml` builds the `.deb` from a `criolle-pill-v*` tag and
+`packaging/VERSION` holds the version. The workflow `.github/workflows/release.yml` builds the release artifacts from a `criolle-pill-v*` tag and
 attaches it to the GitHub release. For manual builds, see
 [packaging/BUILD.md](packaging/BUILD.md).
 

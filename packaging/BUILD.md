@@ -1,7 +1,7 @@
 # Criolle Pill — building the .deb manually
 
 Guide to generate and install the package without GitHub Actions. The workflow
-`.github/workflows/criolle-pill-deb.yml` runs exactly the same script.
+`.github/workflows/release.yml` runs the release build automatically.
 
 ## What the package contains
 

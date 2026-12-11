@@ -1,9 +1,9 @@
-# Builds the Criolle Pill .deb and attaches it to a GitHub release.
+# Builds the Criolle Pill release artifacts (.tar.gz universal + .deb) and attaches them to a GitHub release.
 #
-# Release: git tag criolle-pill-v0.1.0 && git push origin criolle-pill-v0.1.0
-# Manual:  Actions → "Criolle Pill .deb" → Run workflow (artifact only, no release)
+# Release: git tag criolle-pill-v0.2.0 && git push origin criolle-pill-v0.2.0
+# Manual:  Actions → "Criolle Pill Release" → Run workflow (artifact only, no release)
 # Local build without Actions: packaging/BUILD.md
-name: Criolle Pill .deb
+name: Criolle Pill Release
 
 on:
   push:
@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: criolle-pill-deb-${{ github.ref }}
+  group: criolle-pill-release-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -59,43 +59,63 @@ jobs:
           OUT_DIR: ${{ github.workspace }}/dist
         run: bash packaging/build-deb.sh "$VERSION"
 
-      - name: Inspect package
+      - name: Build universal tarball
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p dist
+          tar \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='__pycache__' \
+            --exclude='packaging/dist' \
+            --exclude='dist' \
+            --exclude='*.deb' \
+            --exclude='*.pyc' \
+            --transform="s,^\.,criolle-pill-${VERSION}," \
+            -czf "dist/criolle-pill_${VERSION}_linux.tar.gz" .
+
+      - name: Inspect packages
         run: |
           dpkg-deb --info dist/*.deb
           dpkg-deb --contents dist/*.deb
+          ls -lh dist/
 
       - name: Workflow summary
         if: always()
         run: |
           DEB_PATH=$(ls dist/*.deb 2>/dev/null || true)
+          TAR_PATH=$(ls dist/*.tar.gz 2>/dev/null || true)
           if [ -n "$DEB_PATH" ]; then
             DEB_NAME=$(basename "$DEB_PATH")
             DEB_SIZE=$(du -h "$DEB_PATH" | cut -f1)
+            TAR_NAME=$(basename "${TAR_PATH:-none}")
+            TAR_SIZE=$( [ -n "$TAR_PATH" ] && du -h "$TAR_PATH" | cut -f1 || echo "n/a" )
             PKG_VERSION=$(dpkg-deb -f "$DEB_PATH" Version)
             PKG_ARCH=$(dpkg-deb -f "$DEB_PATH" Architecture)
             PKG_INSTALLED=$(dpkg-deb -f "$DEB_PATH" Installed-Size)
             cat >> "$GITHUB_STEP_SUMMARY" <<EOF
-            ### Criolle Pill .deb build summary
+            ### Criolle Pill Release build summary
 
             | Property | Value |
             |----------|-------|
             | Version | $PKG_VERSION |
-            | Package | $DEB_NAME |
+            | .deb | $DEB_NAME ($DEB_SIZE) |
+            | Universal | $TAR_NAME ($TAR_SIZE) |
             | Architecture | $PKG_ARCH |
-            | Artifact size | $DEB_SIZE |
             | Installed size | ${PKG_INSTALLED} KB |
 
-            The .deb package has been built and uploaded as a workflow artifact.
-            ${{ github.ref_type == 'tag' && 'A GitHub Release will be created with this package attached.' || 'No release is created for non-tag pushes.' }}
+            The release artifacts have been built and uploaded as workflow artifacts.
+            ${{ github.ref_type == 'tag' && 'A GitHub Release will be created with these packages attached.' || 'No release is created for non-tag pushes.' }}
             EOF
           else
-            echo "No .deb package found" >> "$GITHUB_STEP_SUMMARY"
+            echo "No release packages found" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - uses: actions/upload-artifact@v7
         with:
-          name: criolle-pill-deb
-          path: dist/*.deb
+          name: criolle-pill-release
+          path: dist/*
           if-no-files-found: error
 
   release:
@@ -108,13 +128,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: criolle-pill-deb
+          name: criolle-pill-release
           path: dist
 
       - uses: softprops/action-gh-release@v3
         with:
           name: Criolle Pill ${{ needs.build.outputs.version }}
-          files: dist/*.deb
+          files: dist/*
           generate_release_notes: true
 
       - name: Release summary
@@ -123,6 +143,6 @@ jobs:
           cat >> "$GITHUB_STEP_SUMMARY" <<EOF
           ### Release published
 
-          The release **Criolle Pill ${{ needs.build.outputs.version }}** has been published on GitHub with the .deb package attached.
-          You can download it from the Releases page of this repository.
+          The release **Criolle Pill ${{ needs.build.outputs.version }}** has been published on GitHub with the release artifacts attached.
+          You can download them from the Releases page of this repository.
           EOF

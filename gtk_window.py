@@ -125,6 +125,8 @@ ENGINE_FALLBACK: Dict[str, Dict[str, Any]] = {
                  "models": [], "available": True},
     "ollama": {"id": "ollama", "name": "Ollama", "efforts": [], "resume": "",
                "models": [], "available": True},
+    "agy": {"id": "agy", "name": "Antigravity", "efforts": ["none", "low", "medium", "high", "xhigh", "max"],
+            "resume": "agy --conversation {id}", "models": [], "available": True},
 }
 DEFAULT_ENGINE = "claude"
 APP_NAME = "Criolle Pill"
@@ -542,7 +544,7 @@ class Placement:
     def drag_update(self, win: "AiChatWindow", dx: float, dy: float) -> None:
         pass
 
-    def set_input_rect(self, win: "AiChatWindow", x: int, y: int, w: int, h: int) -> None:
+    def set_input_rect(self, win: "AiChatWindow", x: int, y: int, w: int, h: int, commit: bool = True) -> None:
         """Only this rect receives clicks; the transparent rest passes through."""
         surface = win.get_surface()
         if surface is None:
@@ -552,6 +554,9 @@ class Placement:
 
             gi.require_foreign("cairo")
             surface.set_input_region(cairo.Region(cairo.RectangleInt(x, y, w, h)))
+            if commit:
+                # Wayland double-buffers input regions; a redraw ensures wl_surface.commit().
+                win.queue_draw()
         except Exception:
             pass
 
@@ -598,10 +603,10 @@ class X11Placement(Placement):
             ]
             self.xext = xext
 
-    def set_input_rect(self, win: "AiChatWindow", x: int, y: int, w: int, h: int) -> None:
+    def set_input_rect(self, win: "AiChatWindow", x: int, y: int, w: int, h: int, commit: bool = True) -> None:
         xid = self._xid(win)
         if not self.dpy or self.xext is None or xid is None:
-            return super().set_input_rect(win, x, y, w, h)
+            return super().set_input_rect(win, x, y, w, h, commit=commit)
         s = self._scale(win)
         rect = _XRectangle(x * s, y * s, max(1, w * s), max(1, h * s))
         # ShapeInput=2, ShapeSet=0, Unsorted=0
@@ -1735,15 +1740,26 @@ class AiChatWindow(Adw.ApplicationWindow):
         self.morph_box.bottom = self.state["position"] == "bottom"
         self.morph_box.queue_allocate()
 
+    def _sync_input_rect(self, commit: bool = True) -> None:
+        if self.morph_box.get_width() > 0:
+            x, y, w, h = self.morph_box.morph_rect()
+            self.placement.set_input_rect(
+                self, int(em(PAD_EM) + x), int(em(PAD_EM) + y), int(w + 1), int(h + 1), commit=commit
+            )
+
+    def do_size_allocate(self, width: int, height: int, baseline: int) -> None:
+        # GtkWindow resets the Wayland input region to the full window on layout;
+        # restore the pill rect right after so transparent areas stay click-through.
+        Adw.ApplicationWindow.do_size_allocate(self, width, height, baseline)
+        self._sync_input_rect(commit=False)
+
     def _render(self, value: float) -> None:
         self._progress = value
         self.morph_box.set_progress(value)
         p = _clamp01(value)
         self.panel.set_opacity(_clamp01((p - 0.35) / 0.65))
         self.notch.set_opacity(_clamp01(1 - p / 0.3))
-        if self.morph_box.get_width() > 0:
-            x, y, w, h = self.morph_box.morph_rect()
-            self.placement.set_input_rect(self, int(em(PAD_EM) + x), int(em(PAD_EM) + y), int(w + 1), int(h + 1))
+        self._sync_input_rect()
 
     def _fit_input_height(self) -> None:
         """Size the input to its wrapped text (min 2.2em, max 9em, then it scrolls)."""

@@ -78,6 +78,22 @@ check_deps_hint() {
   fi
 }
 
+restart_if_running() {
+  local bin_path="$1"
+  if ! pgrep -f "$NAME/(gtk_window|server)\.py" >/dev/null 2>&1; then
+    return 0
+  fi
+  echo "Restarting running Criolle Pill instance..."
+  pkill -f "$NAME/(gtk_window|server)\.py" 2>/dev/null || true
+  sleep 0.3
+  if [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ]]; then
+    nohup "$bin_path" --collapsed >/dev/null 2>&1 < /dev/null &
+    echo "Criolle Pill restarted."
+  else
+    echo "Stopped previous instance (no display detected; start 'criolle-pill' in your graphical session)."
+  fi
+}
+
 install_universal() {
   local json url src="$TMP/src"
   json="$(latest_release_json)"
@@ -132,6 +148,7 @@ EOF
     echo "Note: add $bin_dir to your PATH to run 'criolle-pill' directly."
   fi
   check_deps_hint
+  restart_if_running "$bin_dir/$NAME"
 }
 
 install_deb() {
@@ -144,6 +161,7 @@ install_deb() {
   curl -fL "$url" -o "$TMP/criolle-pill.deb"
   sudo apt install -y "$TMP/criolle-pill.deb"
   echo "Criolle Pill installed (.deb). Run it with: criolle-pill"
+  restart_if_running "$NAME"
 }
 
 install_arch() {
@@ -152,6 +170,7 @@ install_arch() {
   curl -fsSL "https://raw.githubusercontent.com/$REPO/main/packaging/arch/PKGBUILD" -o "$TMP/arch/PKGBUILD"
   (cd "$TMP/arch" && makepkg -si --noconfirm)
   echo "Criolle Pill installed (Arch). Run it with: criolle-pill"
+  restart_if_running "$NAME"
 }
 
 install_rpm() {
@@ -185,6 +204,7 @@ install_rpm() {
     fi
   fi
   echo "Criolle Pill installed (.rpm). Run it with: criolle-pill"
+  restart_if_running "$NAME"
 }
 
 case "$DIST" in

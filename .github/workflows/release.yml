@@ -95,19 +95,19 @@ jobs:
             PKG_ARCH=$(dpkg-deb -f "$DEB_PATH" Architecture)
             PKG_INSTALLED=$(dpkg-deb -f "$DEB_PATH" Installed-Size)
             cat >> "$GITHUB_STEP_SUMMARY" <<EOF
-            ### Criolle Pill Release build summary
+### Criolle Pill Release build summary
 
-            | Property | Value |
-            |----------|-------|
-            | Version | $PKG_VERSION |
-            | .deb | $DEB_NAME ($DEB_SIZE) |
-            | Universal | $TAR_NAME ($TAR_SIZE) |
-            | Architecture | $PKG_ARCH |
-            | Installed size | ${PKG_INSTALLED} KB |
+| Property | Value |
+|----------|-------|
+| Version | $PKG_VERSION |
+| .deb | $DEB_NAME ($DEB_SIZE) |
+| Universal | $TAR_NAME ($TAR_SIZE) |
+| Architecture | $PKG_ARCH |
+| Installed size | ${PKG_INSTALLED} KB |
 
-            The release artifacts have been built and uploaded as workflow artifacts.
-            ${{ github.ref_type == 'tag' && 'A GitHub Release will be created with these packages attached.' || 'No release is created for non-tag pushes.' }}
-            EOF
+The release artifacts have been built and uploaded as workflow artifacts.
+${{ github.ref_type == 'tag' && 'A GitHub Release will be created with these packages attached.' || 'No release is created for non-tag pushes.' }}
+EOF
           else
             echo "No release packages found" >> "$GITHUB_STEP_SUMMARY"
           fi

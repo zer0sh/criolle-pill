@@ -68,7 +68,7 @@ Section: utils
 Priority: optional
 Architecture: all
 Installed-Size: $SIZE_KB
-Maintainer: zero <noreply@users.noreply.github.com>
+Maintainer: zer0sh (yopi) <noreply@users.noreply.github.com>
 Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, libx11-6, libxext6
 Recommends: gnome-shell-extension-appindicator | gnome-shell-extension-ubuntu-appindicators | waybar
 Suggests: gir1.2-gtk4layershell-1.0, libgtk4-layer-shell0

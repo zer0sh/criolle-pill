@@ -56,7 +56,7 @@ behavior. The guide covers:
 - Removing `blur on` to eliminate visual artifacts
 - `workspaceRule = move` to keep the window following you between desktops
 
-See [docs/hyprland_config.md](/home/zero/Workspace/personal/criolle/docs/hyprland_config.md) for the full guide.
+See [docs/hyprland_config.md](docs/hyprland_config.md) for the full guide.
 A system runbook for simple models (to give a simple model enough instructions) is in [docs/runbook.md](docs/runbook.md).
 
 ## Features

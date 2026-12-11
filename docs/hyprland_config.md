@@ -98,6 +98,6 @@ for c in d:
 
 ## References
 
-- [`window.conf`](/home/zero/dotfiles/hypr/window.conf) — Current configuration in dotfiles
-- [`gtk_window.py`](/home/zero/Workspace/personal/criolle/gtk_window.py) — Transparency CSS
-- [xwayland.md](/home/zero/dotfiles/docs/hyprland/xwayland.md) — Complementary XWayland rules
+- `~/.config/hypr/window.conf` (or `~/dotfiles/hypr/window.conf`) — Current Hyprland configuration
+- [`gtk_window.py`](../gtk_window.py) — Transparency CSS
+- `~/dotfiles/docs/hyprland/xwayland.md` — Complementary XWayland rules

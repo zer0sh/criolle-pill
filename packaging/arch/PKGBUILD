@@ -1,0 +1,36 @@
+# Maintainer: zer0sh (yopi) <noreply@users.noreply.github.com>
+pkgname=criolle-pill
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Floating chat pill for coding agents (Claude Code, OpenCode, Ollama, Antigravity)"
+arch=('any')
+url="https://github.com/zer0sh/criolle-pill"
+license=('GPL-3.0-or-later')
+depends=('python' 'python-gobject' 'gtk4' 'libadwaita')
+optdepends=(
+  'gtk4-layer-shell: native overlay surface on Hyprland, Sway, and KDE Wayland'
+  'waybar: system tray support on Wayland compositors'
+)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/zer0sh/criolle-pill/archive/refs/tags/criolle-pill-v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  cd "$srcdir/criolle-pill-criolle-pill-v$pkgver"
+
+  install -d "$pkgdir/usr/lib/$pkgname/connectors"
+  install -m0644 *.py "$pkgdir/usr/lib/$pkgname/"
+  install -m0644 connectors/*.py "$pkgdir/usr/lib/$pkgname/connectors/"
+  cp -r icons "$pkgdir/usr/lib/$pkgname/icons"
+  find "$pkgdir/usr/lib/$pkgname" -name '__pycache__' -prune -exec rm -rf {} +
+  find "$pkgdir/usr/lib/$pkgname" -type d -exec chmod 0755 {} +
+  find "$pkgdir/usr/lib/$pkgname" -type f -exec chmod 0644 {} +
+
+  install -Dm0755 packaging/criolle-pill "$pkgdir/usr/bin/$pkgname"
+  install -Dm0644 packaging/zer0sh.criolle.pill.desktop \
+    "$pkgdir/usr/share/applications/zer0sh.criolle.pill.desktop"
+  install -Dm0644 icons/hicolor/scalable/apps/zer0sh.criolle.pill.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/zer0sh.criolle.pill.svg"
+  install -Dm0644 icons/tray/zer0sh.criolle.pill-symbolic.svg \
+    "$pkgdir/usr/share/icons/hicolor/symbolic/apps/zer0sh.criolle.pill-symbolic.svg"
+  install -Dm0644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

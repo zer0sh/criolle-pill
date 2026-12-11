@@ -3,48 +3,112 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Criolle Pill — Floating chat for Claude Code, OpenCode and Ollama</title>
+  <title>Criolle Pill — Floating chat for Claude Code, OpenCode, Ollama and Antigravity</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0c10;
-      --card: #12141d;
+      --bg: #07080b;
+      --card: #0e1118;
+      --border: #1a2030;
       --accent: #7dd3fc;
+      --accent-soft: rgba(125, 211, 252, 0.12);
       --text: #e5e7eb;
       --muted: #9ca3af;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
+      position: relative;
       font-family: "Inter", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
+      overflow-x: hidden;
     }
+
+    /* Portfolio-inspired ambient background layers */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(125, 211, 252, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(125, 211, 252, 0.045) 1px, transparent 1px);
+      background-size: 48px 48px;
+      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 18%, #000 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 18%, #000 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+    }
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle 620px at 50% 8%, rgba(125, 211, 252, 0.11), transparent 70%),
+        radial-gradient(circle 460px at 82% 45%, rgba(56, 189, 248, 0.06), transparent 70%),
+        radial-gradient(circle 420px at 15% 75%, rgba(16, 185, 129, 0.045), transparent 70%);
+    }
+    .ambient-noise {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+    }
+    .bg-nodes {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+    #spotlight-global {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 680px;
+      height: 680px;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.09) 0%, rgba(125, 211, 252, 0.03) 35%, transparent 65%);
+      transform: translate(-50%, -50%);
+      mix-blend-mode: screen;
+      will-change: transform;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    header, section, footer { position: relative; z-index: 2; }
+
     header {
       padding: 4rem 1rem 2rem;
       text-align: center;
     }
     h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
     h1 strong { color: var(--accent); }
-    p.subtitle { color: var(--muted); font-size: 1.125rem; max-width: 640px; margin: 0 auto 2rem; }
+    p.subtitle { color: var(--muted); font-size: 1.125rem; max-width: 660px; margin: 0 auto 2rem; }
     .badges { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
     .badge {
       display: inline-block;
       padding: 0.25rem 0.75rem;
       border-radius: 999px;
-      background: var(--card);
+      background: rgba(14, 17, 24, 0.85);
       color: var(--muted);
       font-size: 0.875rem;
-      border: 1px solid #1f2937;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(6px);
     }
     .badge strong { color: var(--text); }
-    .hero-img { margin: 2rem 0; max-width: 560px; width: 100%; border-radius: 12px; border: 1px solid #1f2937; background: #000; }
-    .demo-video { display: block; width: 100%; max-width: 760px; height: auto; aspect-ratio: 8 / 5; margin: 1.25rem auto; border-radius: 12px; border: 1px solid #1f2937; background: #000; }
+    .hero-img { margin: 2rem 0; max-width: 560px; width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #000; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); }
+    .demo-video { display: block; width: 100%; max-width: 760px; height: auto; aspect-ratio: 8 / 5; margin: 1.25rem auto; border-radius: 12px; border: 1px solid var(--border); background: #000; }
     .demo-video-wrap { display: flex; justify-content: center; margin: 1.25rem 0; }
     .slider { position: relative; max-width: 760px; margin: 1.5rem auto 0; }
-    .slider-viewport { overflow: hidden; border-radius: 12px; border: 1px solid #1f2937; background: var(--card); }
+    .slider-viewport { overflow: hidden; border-radius: 12px; border: 1px solid var(--border); background: var(--card); }
     .slider-track { display: flex; transition: transform 0.5s ease; }
     .slider figure { flex: 0 0 100%; margin: 0; }
     .slider img { width: 100%; height: 520px; object-fit: contain; display: block; background: #000; }
@@ -71,43 +135,105 @@
       text-decoration: none;
       border-radius: 8px;
       font-weight: 600;
+      transition: background 0.2s ease, transform 0.15s ease;
     }
-    .cta:hover { background: #93c5fd; }
-    .install-box { max-width: 640px; margin: 1.5rem auto 0; text-align: center; }
-    .install-box pre { background: #0d0f14; border: 1px solid #1f2937; border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; text-align: left; font-size: 0.9rem; margin-bottom: 1rem; }
+    .cta:hover { background: #93c5fd; transform: translateY(-1px); }
+    .install-box { max-width: 680px; margin: 1.5rem auto 0; text-align: center; }
+    .install-box pre, .code-block {
+      background: rgba(14, 17, 24, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      text-align: left;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
     .install-box code { color: #e5e7eb; }
-    .install-box .cta { margin-top: 0; }
-    .install-row { display: flex; gap: 0.5rem; align-items: stretch; margin-bottom: 1rem; }
+    .install-box .cta { margin-top: 0.5rem; }
+    .install-row { display: flex; gap: 0.5rem; align-items: stretch; margin-bottom: 0.75rem; }
     .install-row pre { flex: 1; margin-bottom: 0; }
-    .copy-btn { background: var(--card); color: var(--text); border: 1px solid #1f2937; border-radius: 8px; padding: 0 0.9rem; cursor: pointer; font: inherit; font-size: 0.85rem; white-space: nowrap; transition: background 0.2s ease, color 0.2s ease; }
+    .dist-tabs { display: flex; gap: 0.4rem; justify-content: center; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .dist-tab {
+      background: rgba(14, 17, 24, 0.85);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.3rem 0.85rem;
+      font: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .dist-tab.active, .dist-tab:hover {
+      color: var(--accent);
+      border-color: rgba(125, 211, 252, 0.45);
+      background: var(--accent-soft);
+    }
+    .copy-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0 0.9rem; cursor: pointer; font: inherit; font-size: 0.85rem; white-space: nowrap; transition: background 0.2s ease, color 0.2s ease; }
     .copy-btn:hover { background: var(--accent); color: #000; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; color: var(--accent); }
     .flow p { margin-bottom: 1rem; }
     .flow h3 { margin: 1.75rem 0 0.5rem; }
     .flow ul { margin-bottom: 1rem; }
     .flow pre { margin-bottom: 1rem; }
-    footer { border-top: 1px solid #1f2937; padding: 2rem 1rem 4rem; text-align: center; color: var(--muted); font-size: 0.875rem; }
+    footer { border-top: 1px solid var(--border); padding: 2rem 1rem 4rem; text-align: center; color: var(--muted); font-size: 0.875rem; }
     @media (max-width: 640px) { h1 { font-size: 1.75rem; } }
+    @media (prefers-reduced-motion: reduce) { #spotlight-global { display: none; } }
   </style>
 </head>
 <body>
 
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<svg class="bg-nodes" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <g stroke="rgba(125, 211, 252, 0.12)" stroke-width="1" fill="none">
+    <path d="M120 140 L310 210 L460 110 L690 190" />
+    <path d="M1080 130 L1240 220 L1340 120" />
+    <path d="M180 680 L340 590 L520 710" />
+    <path d="M980 650 L1160 560 L1320 690" />
+  </g>
+  <g fill="rgba(125, 211, 252, 0.28)">
+    <circle cx="120" cy="140" r="2.5" />
+    <circle cx="310" cy="210" r="2" />
+    <circle cx="460" cy="110" r="2.5" />
+    <circle cx="690" cy="190" r="2" />
+    <circle cx="1080" cy="130" r="2.5" />
+    <circle cx="1240" cy="220" r="2" />
+    <circle cx="1340" cy="120" r="2.5" />
+    <circle cx="180" cy="680" r="2" />
+    <circle cx="340" cy="590" r="2.5" />
+    <circle cx="520" cy="710" r="2" />
+    <circle cx="980" cy="650" r="2.5" />
+    <circle cx="1160" cy="560" r="2" />
+    <circle cx="1320" cy="690" r="2.5" />
+  </g>
+</svg>
+<div class="ambient-noise" aria-hidden="true"></div>
+<div id="spotlight-global" aria-hidden="true"></div>
+
 <header>
-  <h1>Criolle Pill <strong>0.1.0</strong></h1>
-  <p class="subtitle">A floating GTK4 + Libadwaita chat pill for coding agents on the Linux desktop. Talks to <strong>Claude Code</strong>, <strong>OpenCode</strong> and <strong>Ollama</strong>. No Electron, no web view.</p>
+  <h1>Criolle Pill <strong>0.2.0</strong></h1>
+  <p class="subtitle">A floating GTK4 + Libadwaita chat pill for coding agents on the Linux desktop. Talks to <strong>Claude Code</strong>, <strong>OpenCode</strong>, <strong>Ollama</strong> and <strong>Antigravity</strong>. No Electron, no web view.</p>
   <div class="badges">
     <span class="badge"><strong>License:</strong> GPL-3+</span>
     <span class="badge"><strong>Python:</strong> ≥ 3.10</span>
     <span class="badge"><strong>GTK 4 + Libadwaita</strong></span>
     <span class="badge"><strong>Wayland / X11</strong></span>
-    <span class="badge"><strong>.deb package</strong></span>
+    <span class="badge"><strong>Universal · .deb · Arch · RPM</strong></span>
   </div>
   <img src="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/img/notch.png" alt="Criolle Pill notch" class="hero-img">
   <p style="margin-top:1rem;color:var(--muted);font-size:0.9rem;">Collapsed notch at the edge of the screen</p>
   <div class="install-box">
+    <div class="dist-tabs" role="tablist" aria-label="Install target">
+      <button type="button" class="dist-tab active" data-cmd="curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/install.sh | bash">Universal (default)</button>
+      <button type="button" class="dist-tab" data-cmd="curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/install.sh | bash -s -- --dist deb">--dist deb</button>
+      <button type="button" class="dist-tab" data-cmd="curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/install.sh | bash -s -- --dist arch">--dist arch</button>
+      <button type="button" class="dist-tab" data-cmd="curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/install.sh | bash -s -- --dist rpm">--dist rpm</button>
+    </div>
     <div class="install-row">
-      <pre><code>curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/install.sh | bash</code></pre>
-      <button type="button" class="copy-btn" data-copy="curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/install.sh | bash">Copy</button>
+      <pre><code id="heroInstallCmd">curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/install.sh | bash</code></pre>
+      <button type="button" class="copy-btn" id="heroCopyBtn" data-copy="curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/install.sh | bash">Copy</button>
     </div>
     <a href="https://github.com/zer0sh/criolle-pill/releases/latest" class="cta">Get the installer from Releases</a>
   </div>
@@ -120,7 +246,7 @@
     <video class="demo-video" src="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm"
          controls preload="metadata"></video>
   </div>
-  <p><a href="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm">Watch the WebM video on GitHub</a></p>
+  <p><a href="https://raw.githubusercontent.com/zer0sh/criolle-pill/main/demo_webm.webm" style="color:var(--accent);text-decoration:none;">Watch the WebM video on GitHub</a></p>
 
   <h3 style="margin-top:2rem;font-size:1.125rem;">Gallery</h3>
   <div class="slider" id="gallerySlider">
@@ -148,66 +274,59 @@
       <button type="button" class="slider-dot" data-slide="2" aria-label="Show image 3"></button>
     </div>
   </div>
-  <p>Use the slider arrows or the dots to move through the three screenshots: the collapsed notch, the expanded chat panel and the settings drawer with the Ollama engine selected. The video above shows the same states in motion on the desktop: the pill starts collapsed into the notch, expands into the chat panel, opens the settings drawer and collapses again.</p>
+  <p style="margin-top:1rem;color:var(--muted);">Use the slider arrows or the dots to move through the three screenshots: the collapsed notch, the expanded chat panel and the settings drawer with the Ollama engine selected.</p>
 </section>
 
 <section class="flow">
   <h2>What it is</h2>
   <p>Criolle Pill is a small floating chat that lives at the edge of your screen. Click it to expand into a full chat panel, click away to collapse it back into a notch. It streams answers from your local agent CLI and supports background read-only tasks, attachments, model selection, and a tray icon.</p>
   <ul>
-    <li><strong>Claude Code, OpenCode &amp; Ollama</strong> — switchable engines, each with its own session</li>
+    <li><strong>Claude Code, OpenCode, Ollama &amp; Antigravity</strong> — switchable engines, each with its own session</li>
     <li><strong>Ollama</strong> — local models with tools (read, list, write, edit and run a command)</li>
     <li><strong>Streaming answers</strong> with live tool-status and a Stop button</li>
     <li><strong>Background tasks</strong> (<code>/bg</code>) that run in parallel and notify when done</li>
-    <li><strong>Attachments</strong> via drag &amp; drop, clip button or Ctrl+V</li>
-    <li><strong>Tray icon</strong> and start-at-login toggle</li>
-    <li><strong>Local only</strong> — backend listens on 127.0.0.1, nothing leaves your machine</li>
-    <li><strong>Markdown rendering</strong> — headings, lists, inline code, code blocks with a copy button, links and tables with aligned numeric columns.</li>
-    <li><strong>Attachments</strong> — drag &amp; drop, the clip button or Ctrl+V; files are inserted as <code>@path</code> and pasted images are cached and shared with the agent.</li>
-    <li><strong>Stop anytime</strong> — the Stop button cancels the running request (and kills the agent subprocess) with nothing left orphaned.</li>
-    <li><strong>Placement</strong> — sit at the top, at the bottom or anywhere you drag it, on the monitor you choose; if that monitor disappears the pill falls back to another one.</li>
-    <li><strong>System tray &amp; autostart</strong> — optional tray icon and a start-at-login toggle that launches the pill collapsed into the notch.</li>
+    <li><strong>Attachments</strong> via drag &amp; drop, clip button or Ctrl+V; files are inserted as <code>@path</code> and pasted images are cached and shared with the agent</li>
+    <li><strong>Stop anytime</strong> — the Stop button cancels the running request (and kills the agent subprocess) with nothing left orphaned</li>
+    <li><strong>Placement</strong> — sit at the top, at the bottom or anywhere you drag it, on the monitor you choose; native Wayland overlay via <code>gtk4-layer-shell</code> on Hyprland, Sway and KDE</li>
+    <li><strong>System tray &amp; autostart</strong> — optional tray icon and a start-at-login toggle that launches the pill collapsed into the notch</li>
+    <li><strong>Local only</strong> — backend listens on <code>127.0.0.1</code>, nothing leaves your machine</li>
   </ul>
-  <p>The pill collapses into a small always-on-top notch when it loses focus and expands with a spring animation when clicked. Each engine keeps its own session, restored when you switch back, with a "resumed session" divider marking where the previous conversation ended.</p>
 </section>
 
 <section class="flow">
   <h2>Install</h2>
-  <p>Grab the latest <code>.deb</code> from GitHub Releases:</p>
-  <pre style="background:#12141d;border:1px solid #1f2937;border-radius:8px;padding:1rem;overflow:auto"><code>wget https://github.com/zer0sh/criolle-pill/releases/latest/download/criolle-pill_*_all.deb
-sudo apt install ./criolle-pill_*_all.deb
-criolle-pill</code></pre>
-  <p>Or build from source — see the <a href="https://github.com/zer0sh/criolle-pill#readme">README</a>.</p>
+  <p>By default, <code>install.sh</code> performs a <strong>universal</strong> user-local install under <code>~/.local/</code> (works on any Linux distro, no <code>sudo</code> required). You can also target a native package format with <code>--dist</code>:</p>
+  <pre class="code-block"><code># Universal (default — installs to ~/.local/bin/criolle-pill)
+curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/install.sh | bash
+
+# Native distro packages
+curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/install.sh | bash -s -- --dist deb
+curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/install.sh | bash -s -- --dist arch
+curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/install.sh | bash -s -- --dist rpm</code></pre>
+  <p>Or build packages manually from source — see <a href="https://github.com/zer0sh/criolle-pill#readme" style="color:var(--accent);text-decoration:none;">README</a>, <code>packaging/build-deb.sh</code>, <code>packaging/arch/PKGBUILD</code>, and <code>packaging/rpm/criolle-pill.spec</code>.</p>
 
   <h3>Requirements</h3>
   <ul>
-    <li>Python ≥ 3.10 with PyGObject, GTK 4 and Libadwaita 1.</li>
-    <li>At least one agent CLI, signed in: Claude Code (<code>claude auth login</code>) or OpenCode (<code>opencode auth login</code>).</li>
-    <li>Optional, for the Ollama engine: a running Ollama server (<code>ollama serve</code>) with at least one model pulled.</li>
+    <li>Python ≥ 3.10 with PyGObject, GTK 4 and Libadwaita 1 (plus <code>gtk4-layer-shell</code> on Hyprland, Sway and KDE Wayland).</li>
+    <li>At least one agent CLI: Claude Code (<code>claude auth login</code>), OpenCode (<code>opencode auth login</code>), Antigravity (<code>agy</code>), or a local Ollama server (<code>ollama serve</code>).</li>
   </ul>
 
   <h3>Running it</h3>
-  <pre style="background:#12141d;border:1px solid #1f2937;border-radius:8px;padding:1rem;overflow:auto"><code>criolle-pill               # open the pill
+  <pre class="code-block"><code>criolle-pill               # open the pill
 criolle-pill --collapsed   # start as the notch (autostart)</code></pre>
   <p>Running it again toggles the panel open and closed. The launcher makes sure the local backend is running before opening the window, and the settings gear inside the pill has a <em>Start at login</em> toggle if you want it always there as a notch.</p>
-
-  <h3>Building the .deb yourself</h3>
-  <p>Only Bash and <code>dpkg-deb</code> are needed:</p>
-  <pre style="background:#12141d;border:1px solid #1f2937;border-radius:8px;padding:1rem;overflow:auto"><code>./packaging/build-deb.sh
-sudo apt install ./packaging/dist/criolle-pill_0.1.0_all.deb</code></pre>
 </section>
 
 <section class="flow">
   <h2>Integration</h2>
   <p>Criolle Pill is split in two: a small local backend and the GTK window, talking over HTTP on <code>127.0.0.1:17890</code>. Engines are pluggable connectors, so adding one means implementing the same streaming interface (<code>stream</code>, <code>models</code>, <code>history</code>).</p>
   <ul>
-    <li><strong>Claude Code &amp; OpenCode</strong> — connectors that drive their agent CLIs and stream tool calls live.</li>
+    <li><strong>Claude Code, OpenCode &amp; Antigravity</strong> — connectors that drive their agent CLIs and stream tool calls live.</li>
     <li><strong>Ollama</strong> — a connector that talks directly to the local Ollama server (<code>127.0.0.1:11434</code>) and owns the agent loop: it exposes <code>read_file</code>, <code>list_dir</code>, <code>write_file</code>, <code>edit_file</code> and <code>run_command</code> tools to the model. Models without tool support fall back to plain chat.</li>
-    <li><strong>Local API</strong> — <code>/engines</code> (engines and models), <code>/chat</code> (streaming chat), <code>/settings</code> (persisted configuration), <code>/history</code> (session restore) and <code>/cancel</code> (stop the running request).</li>
+    <li><strong>Local API</strong> — <code>/engines</code>, <code>/chat</code>, <code>/settings</code>, <code>/history</code>, <code>/jobs</code> and <code>/cancel</code>.</li>
     <li><strong>Background tasks</strong> — <code>/bg &lt;task&gt;</code> runs read-only work in parallel (up to 3) while you keep chatting.</li>
     <li><strong>Sessions</strong> — each engine keeps its own session; switching engines restores where you left off, with a "resumed session" divider.</li>
   </ul>
-  <p>Every connector exposes the same contract: <code>stream(prompt, session_id, settings)</code> yields typed events (<code>init</code>, <code>status</code>, <code>delta</code>, <code>tool</code>, <code>done</code>, <code>error</code>, <code>cancelled</code>) that the window renders identically no matter which engine produced them. Tool calls are reported as a live status line ("Reading config.py…"), cancellations go through a shared registry so both subprocess agents and HTTP streams can be stopped cleanly, and the backend job runner executes background tasks as separate read-only sessions, up to three at a time.</p>
 </section>
 
 <section class="flow">
@@ -224,109 +343,116 @@ sudo apt install ./packaging/dist/criolle-pill_0.1.0_all.deb</code></pre>
     <li><strong>Disk usage</strong> — <code>df -h</code></li>
     <li><strong>Recent files</strong> — <code>ls -lt ~ | head</code></li>
   </ul>
-  <p>The runbook already lives in <a href="https://github.com/zer0sh/criolle-pill/blob/main/docs/runbook.md" style="color:var(--accent);text-decoration:none;">docs/runbook.md</a>: it documents which local models support tools, the one-line prompts for these actions and the command each one should produce. Because these go through plain shell commands, they also work with tool-capable models through the Ollama engine's <code>run_command</code> tool — the runbook simply makes the intent explicit enough for the smallest models to answer with the right command.</p>
+  <p>The runbook lives in <a href="https://github.com/zer0sh/criolle-pill/blob/main/docs/runbook.md" style="color:var(--accent);text-decoration:none;">docs/runbook.md</a>.</p>
 </section>
 
 <section class="flow">
   <h2>FAQ</h2>
 
   <h3>How do I uninstall Criolle Pill?</h3>
-  <p>One-line uninstaller (removes the package with <code>apt</code>):</p>
+  <p>One-line uninstaller (detects and removes universal <code>~/.local/</code> installs as well as <code>deb</code>, <code>arch</code> and <code>rpm</code> packages):</p>
   <div class="install-row" style="max-width:640px;">
-    <pre style="background:#12141d;border:1px solid #1f2937;border-radius:8px;padding:1rem;overflow:auto;flex:1;margin-bottom:0;"><code>curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/uninstall.sh | bash</code></pre>
+    <pre class="code-block" style="flex:1;margin-bottom:0;"><code>curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/uninstall.sh | bash</code></pre>
     <button type="button" class="copy-btn" data-copy="curl -fsSL https://raw.githubusercontent.com/zer0sh/criolle-pill/main/uninstall.sh | bash">Copy</button>
   </div>
-
-  <p>Or manually:</p>
-  <pre style="background:#12141d;border:1px solid #1f2937;border-radius:8px;padding:1rem;overflow:auto"><code># stop the running pill and backend first
-pkill -f criolle-pill
-sudo apt remove criolle-pill
-
-# optional: also remove configuration and cached sessions
-sudo apt purge criolle-pill
-rm -rf ~/.config/criolle-pill ~/.cache/criolle-pill</code></pre>
-  <p>Removing the package keeps your configuration in <code>~/.config/criolle-pill</code>; use <code>apt purge</code> plus the <code>rm -rf</code> above if you want everything gone.</p>
+  <p>Your configuration in <code>~/.config/criolle-pill</code> is preserved; delete <code>~/.config/criolle-pill ~/.cache/criolle-pill</code> if you want everything gone.</p>
 
   <h3>Where is the configuration stored?</h3>
   <p>Everything lives under your XDG directories:</p>
   <ul>
-    <li><strong>Main configuration:</strong> <code>~/.config/criolle-pill/config.json</code> (or <code>$XDG_CONFIG_HOME/criolle-pill/config.json</code>) — one JSON file shared by the backend and the window: the active engine, per-engine model/effort/mode, working directory, window position and the last session per engine.</li>
-    <li><strong>Ollama session history:</strong> <code>~/.cache/criolle-pill/ollama-sessions/&lt;session-id&gt;.json</code> — Ollama has no server-side sessions, so the connector persists each conversation locally and restores it when you come back.</li>
-    <li><strong>Logs and caches:</strong> <code>~/.cache/criolle-pill/</code> — backend log, pasted-attachment cache and similar runtime files.</li>
+    <li><strong>Main configuration:</strong> <code>~/.config/criolle-pill/config.json</code> (or <code>$XDG_CONFIG_HOME/criolle-pill/config.json</code>).</li>
+    <li><strong>Ollama session history:</strong> <code>~/.cache/criolle-pill/ollama-sessions/&lt;session-id&gt;.json</code>.</li>
+    <li><strong>Logs and caches:</strong> <code>~/.cache/criolle-pill/</code>.</li>
   </ul>
-  <p>A minimal configuration looks like this:</p>
-  <pre style="background:#12141d;border:1px solid #1f2937;border-radius:8px;padding:1rem;overflow:auto"><code>{
+  <pre class="code-block"><code>{
   "chat":     {"engine": "ollama", "cwd": "~/Workspace"},
   "claude":   {"model": "", "effort": "medium", "mode": "auto"},
   "opencode": {"model": ""},
   "ollama":   {"model": "llama3.2:3b"},
+  "agy":      {"model": "", "effort": "medium", "mode": "auto"},
   "session":  {"ollama": {"id": "ollama-…", "cwd": "~/Workspace"}}
 }</code></pre>
-  <p>You don't need to edit the file by hand — changes made in the settings gear inside the pill are saved through the backend — but editing it directly (then restarting the pill) is the fastest way to switch defaults, for example the default Ollama model. Deleting the file resets everything to defaults.</p>
 
   <h3>Which Ollama models can use tools?</h3>
-  <p>Run <code>ollama show &lt;model&gt;</code> and look for <code>tools</code> under <em>Capabilities</em>. Models like <code>llama3.2:3b</code> or <code>qwen2.5-coder:3b</code> support tool calling and get the full agent loop (read/write/edit/run); models without it (for example <code>phi3:mini</code>) automatically fall back to plain chat. With no model selected, Criolle uses the first model returned by your Ollama server.</p>
-
-  <h3>Ollama does not appear in the engine selector</h3>
-  <p>The window loads the engine list when it starts. If you updated the package or restarted the backend, restart the pill window (<code>pkill -f gtk_window.py</code>, then launch it again) so it reloads the list. Also make sure the Ollama server is reachable at <code>http://127.0.0.1:11434</code> — the engine is marked unavailable when it is not.</p>
+  <p>Run <code>ollama show &lt;model&gt;</code> and look for <code>tools</code> under <em>Capabilities</em>. Models like <code>llama3.2:3b</code> or <code>qwen2.5-coder:3b</code> support tool calling and get the full agent loop; models without it automatically fall back to plain chat.</p>
 
   <h3>How do I start it at login?</h3>
-  <p>Use the <em>Start at login</em> toggle in the settings drawer, or create an autostart entry that runs <code>criolle-pill --collapsed</code> so it begins as the notch.</p>
+  <p>Use the <em>Start at login</em> toggle in the settings drawer, or create an autostart entry that runs <code>criolle-pill --collapsed</code> (on Hyprland, add <code>exec-once = criolle-pill --collapsed</code> to your config).</p>
 </section>
 
 <footer>
-  <p>Maintained by <a href="https://github.com/zer0sh" style="color:var(--accent);text-decoration:none;">zer0sh</a> · Source on <a href="https://github.com/zer0sh/criolle-pill" style="color:var(--accent);text-decoration:none;">GitHub</a> · License: GPL-3+</p>
+  <p>Maintained &amp; packaged by <a href="https://github.com/zer0sh" style="color:var(--accent);text-decoration:none;">zer0sh (yopi)</a> · Source on <a href="https://github.com/zer0sh/criolle-pill" style="color:var(--accent);text-decoration:none;">GitHub</a> · License: GPL-3+</p>
 </footer>
 
 <script>
 (function () {
-  var track = document.getElementById('sliderTrack');
-  if (!track) return;
-  var count = track.children.length;
-  var dots = Array.prototype.slice.call(document.querySelectorAll('.slider-dot'));
-  var idx = 0;
-  function show(n) {
-    idx = ((n % count) + count) % count;
-    track.style.transform = 'translateX(-' + (idx * 100) + '%)';
-    dots.forEach(function (dot, i) {
-      dot.classList.toggle('active', i === idx);
-      if (i === idx) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
-    });
+  var spotlight = document.getElementById('spotlight-global');
+  if (spotlight && window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.addEventListener('pointermove', function (e) {
+      spotlight.style.opacity = '1';
+      spotlight.style.transform = 'translate(' + (e.clientX - 340) + 'px, ' + (e.clientY - 340) + 'px)';
+    }, { passive: true });
   }
-  document.getElementById('sliderPrev').addEventListener('click', function () { show(idx - 1); });
-  document.getElementById('sliderNext').addEventListener('click', function () { show(idx + 1); });
-  dots.forEach(function (dot) {
-    dot.addEventListener('click', function () { show(parseInt(dot.getAttribute('data-slide'), 10)); });
+
+  var heroCmd = document.getElementById('heroInstallCmd');
+  var heroCopy = document.getElementById('heroCopyBtn');
+  document.querySelectorAll('.dist-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      document.querySelectorAll('.dist-tab').forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      var cmd = tab.getAttribute('data-cmd');
+      if (heroCmd) heroCmd.textContent = cmd;
+      if (heroCopy) heroCopy.setAttribute('data-copy', cmd);
+    });
   });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowLeft') show(idx - 1);
-    if (e.key === 'ArrowRight') show(idx + 1);
+
+  var track = document.getElementById('sliderTrack');
+  if (track) {
+    var count = track.children.length;
+    var dots = Array.prototype.slice.call(document.querySelectorAll('.slider-dot'));
+    var idx = 0;
+    function show(n) {
+      idx = ((n % count) + count) % count;
+      track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+      dots.forEach(function (dot, i) {
+        dot.classList.toggle('active', i === idx);
+        if (i === idx) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
+      });
+    }
+    document.getElementById('sliderPrev').addEventListener('click', function () { show(idx - 1); });
+    document.getElementById('sliderNext').addEventListener('click', function () { show(idx + 1); });
+    dots.forEach(function (dot) {
+      dot.addEventListener('click', function () { show(parseInt(dot.getAttribute('data-slide'), 10)); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') show(idx - 1);
+      if (e.key === 'ArrowRight') show(idx + 1);
+    });
+    show(0);
+  }
+
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy');
+      function done() {
+        var old = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(function () { btn.textContent = old; }, 1500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        done();
+      }
+    });
   });
-  show(0);
 })();
-</script>
-<script>
-document.querySelectorAll('.copy-btn').forEach(function (btn) {
-  btn.addEventListener('click', function () {
-    var text = btn.getAttribute('data-copy');
-    function done() {
-      var old = btn.textContent;
-      btn.textContent = 'Copied!';
-      setTimeout(function () { btn.textContent = old; }, 1500);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, done);
-    } else {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-      done();
-    }
-  });
-});
 </script>
 </body>
 </html>
